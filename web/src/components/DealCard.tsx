@@ -1,6 +1,7 @@
 import { useState } from "react";
 import {
   Car,
+  CheckCircle2,
   ChevronLeft,
   ChevronRight,
   ExternalLink,
@@ -9,8 +10,11 @@ import {
   MapPin,
   MessageCircle,
   Sparkles,
+  Star,
+  Trash2,
   TrendingDown,
   User,
+  X,
   ZoomIn,
 } from "lucide-react";
 import { Badge } from "@/components/ui/badge";
@@ -19,23 +23,33 @@ import { Card, CardContent, CardHeader } from "@/components/ui/card";
 import { Price } from "@/components/ui/price";
 import { RelativeTime } from "@/components/ui/relative-time";
 import { faNumber, faPercent } from "@/lib/utils";
-import type { CardDisplayConfig, Deal } from "../types";
+import type { CardDisplayConfig, Deal, DealOutcome } from "../types";
 import { ImageLightbox } from "./ImageLightbox";
 
 interface DealCardProps {
   deal: Deal;
   display: CardDisplayConfig;
   viewed?: boolean;
+  starred?: boolean;
+  outcome?: DealOutcome;
   onMarkViewed?: (token: string) => void;
   onToggleViewed?: (token: string) => void;
+  onToggleStar?: (deal: Deal) => void;
+  onRequestOutcome?: (deal: Deal) => void;
+  onClearOutcome?: (token: string) => void;
 }
 
 export function DealCard({
   deal,
   display,
   viewed = false,
+  starred = false,
+  outcome,
   onMarkViewed,
   onToggleViewed,
+  onToggleStar,
+  onRequestOutcome,
+  onClearOutcome,
 }: DealCardProps) {
   const photos =
     deal.images && deal.images.length > 0
@@ -143,6 +157,30 @@ export function DealCard({
         </CardHeader>
 
         <CardContent className="flex-1 space-y-3 pt-0">
+          {outcome && (
+            <div
+              className={`flex items-center justify-between gap-2 rounded-lg border px-2.5 py-1.5 text-xs font-medium ${
+                outcome.type === "bought"
+                  ? "border-brand/40 bg-brand/15 text-brand"
+                  : "border-destructive/30 bg-destructive/10 text-destructive"
+              }`}
+            >
+              <span className="flex min-w-0 items-center gap-1.5 truncate">
+                {outcome.type === "bought" && <CheckCircle2 className="size-3.5 shrink-0" />}
+                <span className="truncate">{outcome.label}</span>
+              </span>
+              {onClearOutcome && (
+                <button
+                  type="button"
+                  onClick={() => onClearOutcome(deal.token)}
+                  title="حذف برچسب نتیجه"
+                  className="shrink-0 opacity-70 hover:opacity-100"
+                >
+                  <X className="size-3.5" />
+                </button>
+              )}
+            </div>
+          )}
           <div className="flex flex-wrap items-center justify-between gap-2">
             {deal.price_toman ? (
               <Price
@@ -224,24 +262,43 @@ export function DealCard({
           )}
         </CardContent>
 
-        <div className="flex items-center justify-between gap-2 border-t border-border/60 px-4 py-3">
+        <div className="flex items-center justify-between gap-2 border-t border-border/60 px-3 py-2.5 sm:px-4">
           <RelativeTime
             date={deal.found_at}
-            className="truncate text-xs whitespace-nowrap text-muted-foreground"
+            className="truncate text-[11px] whitespace-nowrap text-muted-foreground"
           />
-          <div className="flex shrink-0 items-center gap-1.5">
+          <div className="flex shrink-0 items-center gap-1">
+            <button
+              type="button"
+              onClick={() => onToggleStar?.(deal)}
+              title={starred ? "حذف از لیست تماس (ثبت دلیل)" : "افزودن به لیست تماس ⭐"}
+              className={`inline-flex size-8 items-center justify-center rounded-lg border transition ${
+                starred
+                  ? "border-brand/50 bg-brand/15 text-brand"
+                  : "border-border bg-secondary/50 text-muted-foreground hover:text-foreground"
+              }`}
+            >
+              <Star className={`size-3.5 ${starred ? "fill-current" : ""}`} />
+            </button>
+            <button
+              type="button"
+              onClick={() => onRequestOutcome?.(deal)}
+              title="ثبت نتیجه تماس / رد کردن آگهی"
+              className="inline-flex size-8 items-center justify-center rounded-lg border border-border bg-secondary/50 text-muted-foreground transition hover:border-destructive/40 hover:text-destructive"
+            >
+              <Trash2 className="size-3.5" />
+            </button>
             <button
               type="button"
               onClick={() => onToggleViewed?.(deal.token)}
               title={viewed ? "دیده‌شده (کلیک برای لغو)" : "علامت‌گذاری به‌عنوان دیده‌شده"}
-              className={`inline-flex h-8 items-center gap-1 rounded-lg border px-2.5 text-xs font-medium whitespace-nowrap transition ${
+              className={`inline-flex size-8 items-center justify-center rounded-lg border transition ${
                 viewed
-                  ? "border-brand/40 bg-brand/15 text-brand"
+                  ? "border-foreground/30 bg-foreground/10 text-foreground"
                   : "border-border bg-secondary/50 text-muted-foreground hover:text-foreground"
               }`}
             >
               <Eye className="size-3.5" />
-              {viewed && <span>دیده‌شده</span>}
             </button>
             <a
               href={deal.url}
@@ -249,8 +306,8 @@ export function DealCard({
               rel="noopener noreferrer"
               onClick={() => onMarkViewed?.(deal.token)}
             >
-              <Button size="sm" variant="default" className="h-8 gap-1.5 whitespace-nowrap px-3 text-xs">
-                مشاهده در دیوار
+              <Button size="sm" variant="default" className="h-8 gap-1 whitespace-nowrap px-2.5 text-xs">
+                دیوار
                 <ExternalLink className="size-3.5" />
               </Button>
             </a>

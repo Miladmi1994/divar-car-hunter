@@ -1,5 +1,5 @@
 import { useEffect, useMemo, useState } from "react";
-import { BarChart3, Car, EyeOff, Filter, RefreshCw, Send, Settings2, SlidersHorizontal, Sparkles } from "lucide-react";
+import { BarChart3, Car, CheckCircle2, EyeOff, Filter, RefreshCw, Send, Settings2, SlidersHorizontal, Sparkles, Star } from "lucide-react";
 import { Badge } from "@/components/ui/badge";
 import { Button } from "@/components/ui/button";
 import { Card, CardContent, CardDescription, CardHeader, CardTitle } from "@/components/ui/card";
@@ -16,17 +16,22 @@ import { formatJalali } from "@/lib/jalali";
 import { faNumber, faPercent } from "@/lib/utils";
 import { CityPicker } from "./components/CityPicker";
 import { DealCard } from "./components/DealCard";
+import { DealOutcomeDialog } from "./components/DealOutcomeDialog";
 import { TelegramSetup } from "./components/TelegramSetup";
 import { WatchlistBuilder } from "./components/WatchlistBuilder";
 import {
   DEFAULT_CARD_DISPLAY,
   type CardDisplayConfig,
+  type Deal,
+  type DealOutcome,
   type DealsPayload,
   type WatchlistPayload,
 } from "./types";
 
 const DISPLAY_STORAGE_KEY = "divar_hunter_card_display";
 const VIEWED_STORAGE_KEY = "divar_hunter_viewed_tokens";
+const STARRED_STORAGE_KEY = "divar_hunter_starred_tokens";
+const OUTCOMES_STORAGE_KEY = "divar_hunter_outcomes";
 
 function loadJsonStorage<T>(key: string, fallback: T): T {
   try {
@@ -102,13 +107,22 @@ export function App() {
   const [onlyPersonal, setOnlyPersonal] = useState(false);
   const [hideInstallment, setHideInstallment] = useState(true);
   const [hideViewed, setHideViewed] = useState(false);
+  const [hideRejected, setHideRejected] = useState(true);
   const [showCardSettings, setShowCardSettings] = useState(false);
+  const [outcomeTargetDeal, setOutcomeTargetDeal] = useState<Deal | null>(null);
+  const [crmFilter, setCrmFilter] = useState<"starred" | "bought" | "rejected">("starred");
 
   const [cardDisplay, setCardDisplay] = useState<CardDisplayConfig>(() =>
     loadJsonStorage(DISPLAY_STORAGE_KEY, DEFAULT_CARD_DISPLAY),
   );
   const [viewedTokens, setViewedTokens] = useState<Record<string, boolean>>(() =>
     loadJsonStorage<Record<string, boolean>>(VIEWED_STORAGE_KEY, {}),
+  );
+  const [starredTokens, setStarredTokens] = useState<Record<string, boolean>>(() =>
+    loadJsonStorage<Record<string, boolean>>(STARRED_STORAGE_KEY, {}),
+  );
+  const [outcomes, setOutcomes] = useState<Record<string, DealOutcome>>(() =>
+    loadJsonStorage<Record<string, DealOutcome>>(OUTCOMES_STORAGE_KEY, {}),
   );
 
   const toggleDisplayFeature = (key: keyof CardDisplayConfig) => {
@@ -133,6 +147,52 @@ export function App() {
       const next = { ...prev, [token]: !prev[token] };
       if (!next[token]) delete next[token];
       localStorage.setItem(VIEWED_STORAGE_KEY, JSON.stringify(next));
+      return next;
+    });
+  };
+
+  const toggleStar = (deal: Deal) => {
+    if (starredTokens[deal.token]) {
+      setOutcomeTargetDeal(deal);
+      return;
+    }
+    setStarredTokens((prev) => {
+      const next = { ...prev, [deal.token]: true };
+      localStorage.setItem(STARRED_STORAGE_KEY, JSON.stringify(next));
+      return next;
+    });
+  };
+
+  const unstarOnly = (token: string) => {
+    setStarredTokens((prev) => {
+      const next = { ...prev };
+      delete next[token];
+      localStorage.setItem(STARRED_STORAGE_KEY, JSON.stringify(next));
+      return next;
+    });
+    setOutcomeTargetDeal(null);
+  };
+
+  const recordOutcome = (deal: Deal, outcome: DealOutcome) => {
+    setOutcomes((prev) => {
+      const next = { ...prev, [deal.token]: outcome };
+      localStorage.setItem(OUTCOMES_STORAGE_KEY, JSON.stringify(next));
+      return next;
+    });
+    setStarredTokens((prev) => {
+      const next = { ...prev };
+      delete next[deal.token];
+      localStorage.setItem(STARRED_STORAGE_KEY, JSON.stringify(next));
+      return next;
+    });
+    setOutcomeTargetDeal(null);
+  };
+
+  const clearOutcome = (token: string) => {
+    setOutcomes((prev) => {
+      const next = { ...prev };
+      delete next[token];
+      localStorage.setItem(OUTCOMES_STORAGE_KEY, JSON.stringify(next));
       return next;
     });
   };
@@ -184,6 +244,7 @@ export function App() {
         if (ageMs > maxAgeMs) return false;
       }
       if (hideViewed && viewedTokens[d.token]) return false;
+      if (hideRejected && outcomes[d.token] && outcomes[d.token].type !== "bought") return false;
       if (d.score < minScoreNum) return false;
       if (onlyBelowMarket && (d.discount_pct === null || d.discount_pct <= 0)) return false;
       if (onlyPersonal && !d.flags.includes("فروشنده شخصی")) return false;
@@ -233,8 +294,26 @@ export function App() {
     onlyPersonal,
     hideInstallment,
     hideViewed,
+    hideRejected,
     viewedTokens,
+    outcomes,
   ]);
+
+  const starredDeals = useMemo(
+    () => (dealsData?.deals ?? []).filter((d) => starredTokens[d.token]),
+    [dealsData, starredTokens],
+  );
+  const boughtDeals = useMemo(
+    () => (dealsData?.deals ?? []).filter((d) => outcomes[d.token]?.type === "bought"),
+    [dealsData, outcomes],
+  );
+  const rejectedDeals = useMemo(
+    () =>
+      (dealsData?.deals ?? []).filter(
+        (d) => outcomes[d.token] && outcomes[d.token].type !== "bought",
+      ),
+    [dealsData, outcomes],
+  );
 
   const totalDeals = dealsData?.deals.length ?? 0;
   const totalScanned = dealsData?.stats?.total_scanned_last_run ?? 0;
@@ -310,6 +389,10 @@ export function App() {
                 <Car className="size-4 shrink-0" />
                 شکارهای برتر ({faNumber(filteredDeals.length)})
               </TabsTrigger>
+              <TabsTrigger value="crm" className="gap-1.5 whitespace-nowrap">
+                <Star className="size-4 shrink-0 text-brand" />
+                لیست تماس ({faNumber(starredDeals.length)})
+              </TabsTrigger>
               <TabsTrigger value="market" className="gap-1.5 whitespace-nowrap">
                 <BarChart3 className="size-4 shrink-0" />
                 تحلیل بازار
@@ -373,10 +456,14 @@ export function App() {
                       <Switch checked={hideInstallment} onCheckedChange={setHideInstallment} />
                       حذف آگهی‌های اقساطی
                     </label>
-                    <label className="flex cursor-pointer items-center gap-2 text-xs font-medium text-foreground">
+                    <label className="flex cursor-pointer items-center gap-2 text-xs font-medium whitespace-nowrap text-foreground">
                       <Switch checked={hideViewed} onCheckedChange={setHideViewed} />
                       <EyeOff className="size-3.5 text-muted-foreground" />
                       مخفی کردن دیده‌شده‌ها
+                    </label>
+                    <label className="flex cursor-pointer items-center gap-2 text-xs font-medium whitespace-nowrap text-foreground">
+                      <Switch checked={hideRejected} onCheckedChange={setHideRejected} />
+                      مخفی کردن ردشده‌ها
                     </label>
                   </div>
 
@@ -455,12 +542,99 @@ export function App() {
                     deal={deal}
                     display={cardDisplay}
                     viewed={Boolean(viewedTokens[deal.token])}
+                    starred={Boolean(starredTokens[deal.token])}
+                    outcome={outcomes[deal.token]}
                     onMarkViewed={markViewed}
                     onToggleViewed={toggleViewed}
+                    onToggleStar={toggleStar}
+                    onRequestOutcome={setOutcomeTargetDeal}
+                    onClearOutcome={clearOutcome}
                   />
                 ))}
               </div>
             )}
+          </TabsContent>
+
+          <TabsContent value="crm" className="space-y-4">
+            <div className="flex flex-wrap items-center gap-2">
+              <button
+                type="button"
+                onClick={() => setCrmFilter("starred")}
+                className={`inline-flex items-center gap-1.5 rounded-full border px-3.5 py-1.5 text-xs font-medium whitespace-nowrap transition ${
+                  crmFilter === "starred"
+                    ? "border-brand/50 bg-brand/15 text-brand"
+                    : "border-border bg-card text-muted-foreground hover:text-foreground"
+                }`}
+              >
+                <Star className="size-3.5" />
+                در صف تماس ({faNumber(starredDeals.length)})
+              </button>
+              <button
+                type="button"
+                onClick={() => setCrmFilter("bought")}
+                className={`inline-flex items-center gap-1.5 rounded-full border px-3.5 py-1.5 text-xs font-medium whitespace-nowrap transition ${
+                  crmFilter === "bought"
+                    ? "border-brand/50 bg-brand/15 text-brand"
+                    : "border-border bg-card text-muted-foreground hover:text-foreground"
+                }`}
+              >
+                <CheckCircle2 className="size-3.5" />
+                خریداری‌شده ({faNumber(boughtDeals.length)})
+              </button>
+              <button
+                type="button"
+                onClick={() => setCrmFilter("rejected")}
+                className={`inline-flex items-center gap-1.5 rounded-full border px-3.5 py-1.5 text-xs font-medium whitespace-nowrap transition ${
+                  crmFilter === "rejected"
+                    ? "border-destructive/50 bg-destructive/15 text-destructive"
+                    : "border-border bg-card text-muted-foreground hover:text-foreground"
+                }`}
+              >
+                ردشده ({faNumber(rejectedDeals.length)})
+              </button>
+            </div>
+
+            {(() => {
+              const crmList =
+                crmFilter === "starred"
+                  ? starredDeals
+                  : crmFilter === "bought"
+                    ? boughtDeals
+                    : rejectedDeals;
+              if (crmList.length === 0) {
+                return (
+                  <EmptyState
+                    title={
+                      crmFilter === "starred"
+                        ? "هنوز خودرویی ستاره‌دار نشده است"
+                        : crmFilter === "bought"
+                          ? "هنوز معامله خریدی ثبت نشده است"
+                          : "هیچ آگهی ردشده‌ای ثبت نشده است"
+                    }
+                    description="روی کارت هر آگهی می‌توانید با آیکون ستاره آن را به صف تماس اضافه کنید یا نتیجه تماس را ثبت کنید."
+                  />
+                );
+              }
+              return (
+                <div className="grid gap-4 sm:grid-cols-2 lg:grid-cols-3">
+                  {crmList.map((deal) => (
+                    <DealCard
+                      key={deal.token}
+                      deal={deal}
+                      display={cardDisplay}
+                      viewed={Boolean(viewedTokens[deal.token])}
+                      starred={Boolean(starredTokens[deal.token])}
+                      outcome={outcomes[deal.token]}
+                      onMarkViewed={markViewed}
+                      onToggleViewed={toggleViewed}
+                      onToggleStar={toggleStar}
+                      onRequestOutcome={setOutcomeTargetDeal}
+                      onClearOutcome={clearOutcome}
+                    />
+                  ))}
+                </div>
+              );
+            })()}
           </TabsContent>
 
           <TabsContent value="market" className="space-y-4">
@@ -518,6 +692,16 @@ export function App() {
           </TabsContent>
         </Tabs>
       </main>
+
+      {outcomeTargetDeal && (
+        <DealOutcomeDialog
+          title={outcomeTargetDeal.title}
+          isStarred={Boolean(starredTokens[outcomeTargetDeal.token])}
+          onSelect={(outcome) => recordOutcome(outcomeTargetDeal, outcome)}
+          onJustUnstar={() => unstarOnly(outcomeTargetDeal.token)}
+          onClose={() => setOutcomeTargetDeal(null)}
+        />
+      )}
     </div>
   );
 }

@@ -1,3 +1,19 @@
+export type DealOutcomeType =
+  | "bought"
+  | "sold_already"
+  | "price_high"
+  | "condition_issue"
+  | "no_answer"
+  | "dealer_ad"
+  | "other";
+
+export interface DealOutcome {
+  type: DealOutcomeType;
+  label: string;
+  note?: string;
+  updatedAt: string;
+}
+
 export interface Deal {
   token: string;
   watch_id: string;
