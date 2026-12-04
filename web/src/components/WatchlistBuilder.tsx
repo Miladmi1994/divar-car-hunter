@@ -1,5 +1,5 @@
 import { useState } from "react";
-import { Plus, Trash2 } from "lucide-react";
+import { Download, Plus, Sparkles, Trash2 } from "lucide-react";
 import { Badge } from "@/components/ui/badge";
 import { Button } from "@/components/ui/button";
 import { Card, CardContent, CardDescription, CardHeader, CardTitle } from "@/components/ui/card";
@@ -8,8 +8,8 @@ import { Input } from "@/components/ui/input";
 import { Select } from "@/components/ui/select";
 import { Switch } from "@/components/ui/switch";
 import { faNumber } from "@/lib/utils";
-import { CityPicker } from "./CityPicker";
 import type { WatchItem, WatchlistPayload } from "../types";
+import { CityPicker } from "./CityPicker";
 
 interface WatchlistBuilderProps {
   initialData: WatchlistPayload;
@@ -24,8 +24,16 @@ const CITY_LABELS: Record<string, string> = {
   tabriz: "تبریز",
 };
 
+const PRESETS = [
+  { label: "پژو ۲۰۶ اقتصادی", name: "پژو ۲۰۶ تیپ ۵ سالم", query: "پژو 206", minM: "700", maxM: "1600", km: "140000", gearbox: "دنده‌ای" },
+  { label: "پژو ۲۰۷ اتومات", name: "پژو ۲۰۷ اتوماتیک", query: "پژو 207", minM: "1500", maxM: "2700", km: "90000", gearbox: "اتوماتیک" },
+  { label: "دنا پلاس توربو", name: "دنا پلاس کم‌کارکرد", query: "دنا پلاس", minM: "2000", maxM: "3600", km: "90000", gearbox: "" },
+  { label: "تارا / شاهین", name: "تارا سالم", query: "تارا", minM: "1600", maxM: "2800", km: "80000", gearbox: "" },
+  { label: "کوئیک / ساینا", name: "کوئیک کم‌کارکرد", query: "کوئیک", minM: "600", maxM: "1300", km: "100000", gearbox: "دنده‌ای" },
+];
+
 const BODY_TYPE_OPTIONS = [
-  { value: "", label: "همه بدنه ها" },
+  { value: "", label: "همه بدنه‌ها" },
   { value: "سدان", label: "سدان" },
   { value: "هاچ بک", label: "هاچ‌بک" },
   { value: "شاسی بلند", label: "شاسی‌بلند" },
@@ -33,16 +41,16 @@ const BODY_TYPE_OPTIONS = [
   { value: "وانت", label: "وانت" },
 ];
 
-const GEARBOX_OPTIONS = [
-  { value: "", label: "همه گیربکس‌ها" },
+const GEARBOX_CHIPS = [
+  { value: "", label: "همه" },
   { value: "دنده‌ای", label: "دنده‌ای" },
   { value: "اتوماتیک", label: "اتوماتیک" },
 ];
 
-const SELLER_OPTIONS = [
-  { value: "personal", label: "فقط فروشنده شخصی" },
+const SELLER_CHIPS = [
+  { value: "personal", label: "فقط شخصی" },
   { value: "shop", label: "فقط نمایشگاه" },
-  { value: "", label: "شخصی و نمایشگاه" },
+  { value: "", label: "هر دو" },
 ];
 
 const CHASSIS_OPTIONS = [
@@ -56,12 +64,25 @@ const BODY_STATUS_OPTIONS = [
   { value: "خط و خش جزیی", label: "خط و خش جزیی" },
 ];
 
+function formatMillionFa(mStr: string): string {
+  const m = Number(mStr);
+  if (!m || m <= 0) return "بدون محدودیت";
+  if (m >= 1000) {
+    const b = Math.floor(m / 1000);
+    const rem = m % 1000;
+    return rem > 0
+      ? `${faNumber(b)} میلیارد و ${faNumber(rem)} میلیون تومان`
+      : `${faNumber(b)} میلیارد تومان`;
+  }
+  return `${faNumber(m)} میلیون تومان`;
+}
+
 export function WatchlistBuilder({ initialData }: WatchlistBuilderProps) {
   const [watchlist, setWatchlist] = useState<WatchlistPayload>(initialData);
   const [name, setName] = useState("");
   const [query, setQuery] = useState("");
   const [city, setCity] = useState("تهران");
-  const [minPriceMillion, setMinPriceMillion] = useState("500");
+  const [minPriceMillion, setMinPriceMillion] = useState("700");
   const [maxPriceMillion, setMaxPriceMillion] = useState("1800");
   const [maxMileage, setMaxMileage] = useState("120000");
   const [bodyType, setBodyType] = useState("");
@@ -71,6 +92,15 @@ export function WatchlistBuilder({ initialData }: WatchlistBuilderProps) {
   const [bodyStatus, setBodyStatus] = useState("");
   const [onlyPhoto, setOnlyPhoto] = useState(true);
   const [excludeInstallment, setExcludeInstallment] = useState(true);
+
+  const applyPreset = (p: (typeof PRESETS)[number]) => {
+    setName(p.name);
+    setQuery(p.query);
+    setMinPriceMillion(p.minM);
+    setMaxPriceMillion(p.maxM);
+    setMaxMileage(p.km);
+    setGearbox(p.gearbox);
+  };
 
   const handleAdd = (e: React.FormEvent) => {
     e.preventDefault();
@@ -116,20 +146,49 @@ export function WatchlistBuilder({ initialData }: WatchlistBuilderProps) {
 
   const jsonOutput = JSON.stringify(watchlist, null, 2);
 
+  const handleDownloadJson = () => {
+    const blob = new Blob([jsonOutput], { type: "application/json" });
+    const url = URL.createObjectURL(blob);
+    const a = document.createElement("a");
+    a.href = url;
+    a.download = "watchlist.json";
+    a.click();
+    URL.revokeObjectURL(url);
+  };
+
   return (
     <div className="grid gap-6 lg:grid-cols-2">
-      <Card>
+      <Card className="overflow-visible">
         <CardHeader>
-          <CardTitle>افزودن فیلتر خودرو جدید</CardTitle>
+          <CardTitle>ساخت فیلتر هوشمند خودرو</CardTitle>
           <CardDescription>
-            مشخصات فنی و قیمتی خودرو را تنظیم کنید و خروجی JSON را در <code dir="ltr">data/watchlist.json</code> بگذارید.
+            از قالب‌های آماده استفاده کنید یا مشخصات دلخواه خودتان را بسازید و در <code dir="ltr">data/watchlist.json</code> بگذارید.
           </CardDescription>
         </CardHeader>
-        <CardContent>
+        <CardContent className="space-y-5 overflow-visible">
+          <div className="space-y-2">
+            <p className="flex items-center gap-1.5 text-xs font-medium text-muted-foreground">
+              <Sparkles className="size-3.5 text-brand" />
+              قالب‌های آماده (با یک کلیک پر می‌شوند):
+            </p>
+            <div className="flex flex-wrap gap-1.5">
+              {PRESETS.map((p) => (
+                <button
+                  key={p.label}
+                  type="button"
+                  onClick={() => applyPreset(p)}
+                  className="rounded-full border border-border bg-secondary/60 px-3 py-1 text-xs font-medium whitespace-nowrap text-foreground transition hover:border-brand/50 hover:bg-brand/15 hover:text-brand"
+                >
+                  {p.label}
+                </button>
+              ))}
+            </div>
+          </div>
+
           <form onSubmit={handleAdd} className="space-y-4">
-            <div className="grid gap-4 sm:grid-cols-2">
+            <div className="grid gap-3 sm:grid-cols-2">
               <div className="space-y-1.5">
-                <label className="text-xs font-medium text-foreground">نام دلخواه فیلتر</label>
+                <label className="text-xs font-medium text-foreground">نام فیلتر</label>
                 <Input
                   placeholder="مثلاً: پژو ۲۰۷ اتومات سفید"
                   value={name}
@@ -147,9 +206,9 @@ export function WatchlistBuilder({ initialData }: WatchlistBuilderProps) {
               </div>
             </div>
 
-            <div className="grid gap-4 sm:grid-cols-2 lg:grid-cols-4">
+            <div className="grid gap-3 sm:grid-cols-3">
               <div className="space-y-1.5">
-                <label className="text-xs font-medium text-foreground">شهر (همه شهرهای ایران)</label>
+                <label className="text-xs font-medium text-foreground">شهر</label>
                 <CityPicker value={city} onChange={setCity} placeholder="انتخاب شهر…" />
               </div>
               <div className="space-y-1.5">
@@ -160,6 +219,7 @@ export function WatchlistBuilder({ initialData }: WatchlistBuilderProps) {
                   value={minPriceMillion}
                   onChange={(e) => setMinPriceMillion(e.target.value)}
                 />
+                <p className="text-[11px] text-muted-foreground">{formatMillionFa(minPriceMillion)}</p>
               </div>
               <div className="space-y-1.5">
                 <label className="text-xs font-medium text-foreground">سقف بودجه (میلیون)</label>
@@ -169,7 +229,53 @@ export function WatchlistBuilder({ initialData }: WatchlistBuilderProps) {
                   value={maxPriceMillion}
                   onChange={(e) => setMaxPriceMillion(e.target.value)}
                 />
+                <p className="text-[11px] text-muted-foreground">{formatMillionFa(maxPriceMillion)}</p>
               </div>
+            </div>
+
+            <div className="grid gap-3 sm:grid-cols-2">
+              <div className="space-y-1.5">
+                <label className="text-xs font-medium text-foreground">گیربکس</label>
+                <div className="flex flex-wrap gap-1.5">
+                  {GEARBOX_CHIPS.map((g) => (
+                    <button
+                      key={g.label}
+                      type="button"
+                      onClick={() => setGearbox(g.value)}
+                      className={`rounded-lg border px-3 py-2 text-xs font-medium whitespace-nowrap transition ${
+                        gearbox === g.value
+                          ? "border-brand/50 bg-brand/15 text-brand"
+                          : "border-input bg-field text-muted-foreground hover:text-foreground"
+                      }`}
+                    >
+                      {g.label}
+                    </button>
+                  ))}
+                </div>
+              </div>
+
+              <div className="space-y-1.5">
+                <label className="text-xs font-medium text-foreground">نوع فروشنده</label>
+                <div className="flex flex-wrap gap-1.5">
+                  {SELLER_CHIPS.map((s) => (
+                    <button
+                      key={s.label}
+                      type="button"
+                      onClick={() => setSellerType(s.value)}
+                      className={`rounded-lg border px-3 py-2 text-xs font-medium whitespace-nowrap transition ${
+                        sellerType === s.value
+                          ? "border-brand/50 bg-brand/15 text-brand"
+                          : "border-input bg-field text-muted-foreground hover:text-foreground"
+                      }`}
+                    >
+                      {s.label}
+                    </button>
+                  ))}
+                </div>
+              </div>
+            </div>
+
+            <div className="grid gap-3 sm:grid-cols-2 lg:grid-cols-4">
               <div className="space-y-1.5">
                 <label className="text-xs font-medium text-foreground">حداکثر کارکرد (km)</label>
                 <Input
@@ -179,24 +285,10 @@ export function WatchlistBuilder({ initialData }: WatchlistBuilderProps) {
                   onChange={(e) => setMaxMileage(e.target.value)}
                 />
               </div>
-            </div>
-
-            <div className="grid gap-4 sm:grid-cols-3">
               <div className="space-y-1.5">
                 <label className="text-xs font-medium text-foreground">نوع بدنه</label>
                 <Select options={BODY_TYPE_OPTIONS} value={bodyType} onChange={(e) => setBodyType(e.target.value)} />
               </div>
-              <div className="space-y-1.5">
-                <label className="text-xs font-medium text-foreground">گیربکس</label>
-                <Select options={GEARBOX_OPTIONS} value={gearbox} onChange={(e) => setGearbox(e.target.value)} />
-              </div>
-              <div className="space-y-1.5">
-                <label className="text-xs font-medium text-foreground">فروشنده</label>
-                <Select options={SELLER_OPTIONS} value={sellerType} onChange={(e) => setSellerType(e.target.value)} />
-              </div>
-            </div>
-
-            <div className="grid gap-4 sm:grid-cols-2">
               <div className="space-y-1.5">
                 <label className="text-xs font-medium text-foreground">وضعیت شاسی</label>
                 <Select options={CHASSIS_OPTIONS} value={chassisStatus} onChange={(e) => setChassisStatus(e.target.value)} />
@@ -207,14 +299,14 @@ export function WatchlistBuilder({ initialData }: WatchlistBuilderProps) {
               </div>
             </div>
 
-            <div className="flex flex-wrap items-center gap-6 rounded-lg border border-border/80 bg-muted/30 px-4 py-3">
-              <label className="flex items-center gap-2.5 text-xs font-medium text-foreground">
+            <div className="flex flex-wrap items-center gap-5 rounded-lg border border-border/80 bg-muted/30 px-4 py-3">
+              <label className="flex cursor-pointer items-center gap-2 text-xs font-medium whitespace-nowrap text-foreground">
                 <Switch checked={onlyPhoto} onCheckedChange={setOnlyPhoto} />
-                فقط آگهی‌های عکس‌دار
+                فقط آگهی عکس‌دار
               </label>
-              <label className="flex items-center gap-2.5 text-xs font-medium text-foreground">
+              <label className="flex cursor-pointer items-center gap-2 text-xs font-medium whitespace-nowrap text-foreground">
                 <Switch checked={excludeInstallment} onCheckedChange={setExcludeInstallment} />
-                حذف آگهی‌های اقساطی
+                حذف اقساطی
               </label>
             </div>
 
@@ -224,26 +316,26 @@ export function WatchlistBuilder({ initialData }: WatchlistBuilderProps) {
             </Button>
           </form>
 
-          <div className="mt-6 space-y-2.5">
-            <h4 className="text-sm font-medium text-foreground">فیلترهای فعلی ({faNumber(watchlist.watches.length)})</h4>
+          <div className="space-y-2.5 border-t border-border/60 pt-4">
+            <h4 className="text-sm font-medium text-foreground">فیلترهای فعال ({faNumber(watchlist.watches.length)})</h4>
             {watchlist.watches.map((w) => (
               <div
                 key={w.id}
                 className="flex items-center justify-between gap-3 rounded-lg border border-border bg-background/60 p-3"
               >
                 <div className="min-w-0 space-y-1">
-                  <div className="flex flex-wrap items-center gap-2">
+                  <div className="flex flex-wrap items-center gap-1.5">
                     <span className="truncate text-sm font-medium">{w.name}</span>
-                    <Badge variant="outline" className="text-[11px]">
+                    <Badge variant="outline" className="text-[11px] whitespace-nowrap">
                       {CITY_LABELS[w.city] ?? w.city}
                     </Badge>
                     {w.gearbox && (
-                      <Badge variant="secondary" className="text-[11px]">
+                      <Badge variant="secondary" className="text-[11px] whitespace-nowrap">
                         {w.gearbox}
                       </Badge>
                     )}
                   </div>
-                  <p className="text-xs text-muted-foreground">
+                  <p className="truncate text-xs text-muted-foreground">
                     جست‌وجو: {w.query}
                     {w.max_price_toman ? ` · سقف ${faNumber(Math.round(w.max_price_toman / 1e6))} میلیون` : ""}
                     {w.max_mileage_km ? ` · تا ${faNumber(w.max_mileage_km)} km` : ""}
@@ -268,17 +360,23 @@ export function WatchlistBuilder({ initialData }: WatchlistBuilderProps) {
       </Card>
 
       <Card className="flex flex-col">
-        <CardHeader className="flex flex-row items-center justify-between gap-2">
+        <CardHeader className="flex flex-row flex-wrap items-center justify-between gap-2">
           <div>
             <CardTitle>خروجی <code dir="ltr">watchlist.json</code></CardTitle>
-            <CardDescription>این کد را در گیت‌هاب خود جایگزین کنید</CardDescription>
+            <CardDescription>کپی یا دانلود کنید و در گیت‌هاب جایگزین کنید</CardDescription>
           </div>
-          <CopyButton value={jsonOutput} label="کپی JSON" />
+          <div className="flex items-center gap-2">
+            <Button type="button" variant="outline" size="sm" onClick={handleDownloadJson} className="gap-1.5 whitespace-nowrap">
+              <Download className="size-3.5" />
+              دانلود فایل
+            </Button>
+            <CopyButton value={jsonOutput} label="کپی JSON" />
+          </div>
         </CardHeader>
         <CardContent className="flex-1">
           <pre
             dir="ltr"
-            className="max-h-[560px] overflow-auto rounded-lg border border-border bg-muted/50 p-4 text-xs leading-relaxed text-foreground"
+            className="max-h-[600px] overflow-auto rounded-lg border border-border bg-muted/50 p-4 text-xs leading-relaxed text-foreground"
           >
             {jsonOutput}
           </pre>

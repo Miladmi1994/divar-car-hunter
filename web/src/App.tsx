@@ -255,22 +255,22 @@ export function App() {
   };
 
   return (
-    <div className="min-h-screen bg-background text-foreground">
-      <header className="sticky top-0 z-20 border-b border-border/80 bg-background/80 backdrop-blur-md">
-        <div className="mx-auto flex max-w-6xl flex-wrap items-center justify-between gap-4 px-4 py-3.5">
-          <div className="flex items-center gap-3">
-            <div className="flex size-11 items-center justify-center rounded-xl border border-brand/30 bg-brand/15 text-brand shadow-sm">
-              <Car className="size-6" strokeWidth={1.75} />
+    <div className="min-h-screen overflow-x-hidden bg-background text-foreground">
+      <header className="sticky top-0 z-20 border-b border-border/80 bg-background/85 backdrop-blur-md">
+        <div className="mx-auto flex max-w-6xl items-center justify-between gap-3 px-4 py-3">
+          <div className="flex min-w-0 items-center gap-3">
+            <div className="flex size-10 shrink-0 items-center justify-center rounded-xl border border-brand/30 bg-brand/15 text-brand shadow-sm sm:size-11">
+              <Car className="size-5 sm:size-6" strokeWidth={1.75} />
             </div>
-            <div>
+            <div className="min-w-0">
               <div className="flex items-center gap-2">
-                <h1 className="text-lg font-bold">شکارچی هوشمند خودرو دیوار</h1>
-                <Badge variant="outline" className="hidden border-brand/30 text-brand sm:inline-flex">
+                <h1 className="truncate text-base font-bold sm:text-lg">شکارچی هوشمند خودرو دیوار</h1>
+                <Badge variant="outline" className="hidden shrink-0 border-brand/30 text-brand sm:inline-flex">
                   <Sparkles className="me-1 size-3" />
                   Divar MCP
                 </Badge>
               </div>
-              <p className="text-xs text-muted-foreground">
+              <p className="truncate text-xs text-muted-foreground">
                 {dealsData?.last_scan_at ? (
                   <>
                     آخرین اسکن: <RelativeTime date={dealsData.last_scan_at} /> (
@@ -283,15 +283,15 @@ export function App() {
             </div>
           </div>
 
-          <Button variant="outline" size="sm" onClick={() => void loadData()} className="gap-1.5">
+          <Button variant="outline" size="sm" onClick={() => void loadData()} className="shrink-0 gap-1.5 whitespace-nowrap">
             <RefreshCw className="size-3.5" />
-            بروزرسانی
+            <span className="hidden sm:inline">بروزرسانی</span>
           </Button>
         </div>
       </header>
 
-      <main className="mx-auto max-w-6xl space-y-6 px-4 py-6">
-        <section className="grid grid-cols-2 gap-3 lg:grid-cols-4">
+      <main className="mx-auto max-w-6xl space-y-5 px-3 py-4 sm:px-4 sm:py-6">
+        <section className="grid grid-cols-2 gap-2.5 sm:gap-3 lg:grid-cols-4">
           <Stat label="آگهی‌های شکارشده" value={faNumber(totalDeals)} unit="مورد" />
           <Stat label="بررسی در آخرین اسکن" value={faNumber(totalScanned)} unit="آگهی" />
           <Stat
@@ -303,29 +303,31 @@ export function App() {
           <Stat label="فیلترهای فعال" value={faNumber(activeWatches)} unit="خودرو" />
         </section>
 
-        <Tabs defaultValue="deals" className="space-y-5">
-          <TabsList aria-label="بخش‌های داشبورد">
-            <TabsTrigger value="deals" className="gap-1.5">
-              <Car className="size-4" />
-              شکارهای برتر ({faNumber(filteredDeals.length)})
-            </TabsTrigger>
-            <TabsTrigger value="market" className="gap-1.5">
-              <BarChart3 className="size-4" />
-              تحلیل بازار
-            </TabsTrigger>
-            <TabsTrigger value="watchlist" className="gap-1.5">
-              <Filter className="size-4" />
-              تنظیمات فیلتر
-            </TabsTrigger>
-            <TabsTrigger value="telegram" className="gap-1.5">
-              <Send className="size-4" />
-              تنظیمات تلگرام
-            </TabsTrigger>
-          </TabsList>
+        <Tabs defaultValue="deals" className="space-y-4">
+          <div className="overflow-x-auto pb-1">
+            <TabsList aria-label="بخش‌های داشبورد" className="w-max min-w-full sm:w-auto">
+              <TabsTrigger value="deals" className="gap-1.5 whitespace-nowrap">
+                <Car className="size-4 shrink-0" />
+                شکارهای برتر ({faNumber(filteredDeals.length)})
+              </TabsTrigger>
+              <TabsTrigger value="market" className="gap-1.5 whitespace-nowrap">
+                <BarChart3 className="size-4 shrink-0" />
+                تحلیل بازار
+              </TabsTrigger>
+              <TabsTrigger value="watchlist" className="gap-1.5 whitespace-nowrap">
+                <Filter className="size-4 shrink-0" />
+                تنظیمات فیلتر
+              </TabsTrigger>
+              <TabsTrigger value="telegram" className="gap-1.5 whitespace-nowrap">
+                <Send className="size-4 shrink-0" />
+                تنظیمات تلگرام
+              </TabsTrigger>
+            </TabsList>
+          </div>
 
           <TabsContent value="deals" className="space-y-4">
-            <Card className="border-border/80 bg-card/70">
-              <CardContent className="space-y-4 pt-5">
+            <Card className="relative z-30 overflow-visible border-border/80 bg-card/70">
+              <CardContent className="space-y-4 overflow-visible pt-5">
                 <div className="grid gap-3 sm:grid-cols-2 lg:grid-cols-6">
                   <div className="lg:col-span-2">
                     <SearchInput
