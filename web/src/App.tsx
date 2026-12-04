@@ -1,5 +1,5 @@
 import { useEffect, useMemo, useState } from "react";
-import { BarChart3, Car, CheckCircle2, EyeOff, Filter, RefreshCw, Send, Settings2, SlidersHorizontal, Sparkles, Star } from "lucide-react";
+import { BarChart3, Car, CheckCircle2, EyeOff, Filter, RefreshCw, Send, Settings2, SlidersHorizontal, Sparkles, Star, Trash2 } from "lucide-react";
 import { Badge } from "@/components/ui/badge";
 import { Button } from "@/components/ui/button";
 import { Card, CardContent, CardDescription, CardHeader, CardTitle } from "@/components/ui/card";
@@ -98,7 +98,7 @@ export function App() {
   const [loading, setLoading] = useState(true);
   const [search, setSearch] = useState("");
   const [selectedWatch, setSelectedWatch] = useState("all");
-  const [selectedCity, setSelectedCity] = useState("همه شهرها");
+  const [selectedCities, setSelectedCities] = useState<string[]>([]);
   const [timeRange, setTimeRange] = useState("all");
   const [priceRange, setPriceRange] = useState("all");
   const [minScore, setMinScore] = useState("0");
@@ -197,6 +197,17 @@ export function App() {
     });
   };
 
+  const clearAllRejected = () => {
+    setOutcomes((prev) => {
+      const next: Record<string, DealOutcome> = {};
+      for (const [k, v] of Object.entries(prev)) {
+        if (v.type === "bought") next[k] = v;
+      }
+      localStorage.setItem(OUTCOMES_STORAGE_KEY, JSON.stringify(next));
+      return next;
+    });
+  };
+
   const loadData = async () => {
     setLoading(true);
     try {
@@ -229,9 +240,9 @@ export function App() {
 
     const filtered = list.filter((d) => {
       if (selectedWatch !== "all" && d.watch_id !== selectedWatch) return false;
-      if (selectedCity && selectedCity !== "همه شهرها") {
+      if (selectedCities.length > 0) {
         const dealCityFa = CITY_SLUG_TO_FA[d.city] ?? d.city;
-        if (dealCityFa !== selectedCity && d.city !== selectedCity) return false;
+        if (!selectedCities.includes(dealCityFa) && !selectedCities.includes(d.city)) return false;
       }
       if (timeRange !== "all" && d.found_at) {
         const ageMs = Date.now() - new Date(d.found_at).getTime();
@@ -285,7 +296,7 @@ export function App() {
     dealsData,
     search,
     selectedWatch,
-    selectedCity,
+    selectedCities,
     timeRange,
     priceRange,
     minScore,
@@ -323,7 +334,7 @@ export function App() {
   const resetFilters = () => {
     setSearch("");
     setSelectedWatch("all");
-    setSelectedCity("همه شهرها");
+    setSelectedCities([]);
     setTimeRange("all");
     setPriceRange("all");
     setMinScore("0");
@@ -421,9 +432,9 @@ export function App() {
                   </div>
                   <div className="md:col-span-2">
                     <CityPicker
-                      value={selectedCity}
-                      onChange={setSelectedCity}
-                      includeAll
+                      multiple
+                      values={selectedCities}
+                      onChangeMultiple={setSelectedCities}
                       placeholder="همه شهرها"
                     />
                   </div>
@@ -599,6 +610,19 @@ export function App() {
               >
                 ردشده ({faNumber(rejectedDeals.length)})
               </button>
+
+              {crmFilter === "rejected" && rejectedDeals.length > 0 && (
+                <Button
+                  type="button"
+                  variant="outline"
+                  size="sm"
+                  onClick={clearAllRejected}
+                  className="ms-auto h-8 gap-1.5 border-destructive/40 text-xs text-destructive hover:bg-destructive/10"
+                >
+                  <Trash2 className="size-3.5" />
+                  پاکسازی لیست ردشده‌ها
+                </Button>
+              )}
             </div>
 
             {(() => {
@@ -630,11 +654,9 @@ export function App() {
                       deal={deal}
                       display={cardDisplay}
                       viewed={Boolean(viewedTokens[deal.token])}
-                      starred={Boolean(starredTokens[deal.token])}
                       outcome={outcomes[deal.token]}
                       onMarkViewed={markViewed}
                       onToggleViewed={toggleViewed}
-                      onToggleStar={toggleStar}
                       onRequestOutcome={crmFilter === "starred" ? setOutcomeTargetDeal : undefined}
                       onClearOutcome={clearOutcome}
                     />
@@ -651,37 +673,113 @@ export function App() {
                 description="پس از اولین اجرای موفق اسکریپت پایتون، نمودار میانه و چارک‌های بازار اینجا نمایش داده می‌شود."
               />
             ) : (
-              <div className="grid gap-4 md:grid-cols-2">
-                {dealsData.market_snapshots.map((snap) => {
-                  const chartData = [
-                    { label: "کف بازار", value: snap.min_toman ?? 0 },
-                    { label: "چارک اول", value: snap.p25_toman ?? 0 },
-                    { label: "میانه بازار", value: snap.median_toman ?? 0 },
-                    { label: "چارک سوم", value: snap.p75_toman ?? 0 },
-                  ].filter((p) => p.value > 0);
+              <div className="space-y-4">
+                <div className="grid gap-4 md:grid-cols-2">
+                  {dealsData.market_snapshots.map((snap) => {
+                    const chartData = [
+                      { label: "کف بازار", value: snap.min_toman ?? 0 },
+                      { label: "چارک اول", value: snap.p25_toman ?? 0 },
+                      { label: "میانه بازار", value: snap.median_toman ?? 0 },
+                      { label: "چارک سوم", value: snap.p75_toman ?? 0 },
+                    ].filter((p) => p.value > 0);
 
-                  return (
-                    <Card key={snap.watch_id}>
-                      <CardHeader>
-                        <div className="flex items-center justify-between gap-2">
-                          <CardTitle className="text-base">{snap.watch_name}</CardTitle>
-                          <Badge variant="secondary">نمونه: {faNumber(snap.sample_size)} آگهی</Badge>
-                        </div>
-                        <CardDescription>
-                          میانه فعلی:{" "}
-                          {snap.median_toman ? `${faNumber(snap.median_toman)} تومان` : "نامشخص"}
-                        </CardDescription>
-                      </CardHeader>
-                      <CardContent>
-                        {chartData.length > 0 ? (
-                          <BarChart data={chartData} highlight={2} format={compactFa} height={200} />
+                    const watchDeals = (dealsData.deals ?? []).filter((d) => d.watch_id === snap.watch_id);
+                    const belowMedianCount = watchDeals.filter((d) => (d.discount_pct ?? 0) > 0).length;
+
+                    return (
+                      <Card key={snap.watch_id}>
+                        <CardHeader>
+                          <div className="flex items-center justify-between gap-2">
+                            <CardTitle className="text-base">{snap.watch_name}</CardTitle>
+                            <Badge variant="secondary">نمونه: {faNumber(snap.sample_size)} آگهی</Badge>
+                          </div>
+                          <CardDescription>
+                            میانه فعلی:{" "}
+                            {snap.median_toman ? `${faNumber(snap.median_toman)} تومان` : "نامشخص"} ·{" "}
+                            {faNumber(belowMedianCount)} مورد زیر میانه بازار
+                          </CardDescription>
+                        </CardHeader>
+                        <CardContent className="space-y-4">
+                          {chartData.length > 0 ? (
+                            <BarChart data={chartData} highlight={2} format={compactFa} height={200} />
+                          ) : (
+                            <p className="text-xs text-muted-foreground">داده قیمتی کافی برای نمودار موجود نیست.</p>
+                          )}
+
+                          <div className="grid grid-cols-3 gap-2 rounded-lg border border-border/70 bg-muted/30 p-3 text-center text-xs">
+                            <div>
+                              <p className="text-[11px] text-muted-foreground">کف بازار</p>
+                              <p className="mt-0.5 font-semibold tabular-nums">
+                                {snap.min_toman ? compactFa(snap.min_toman) : "—"}
+                              </p>
+                            </div>
+                            <div>
+                              <p className="text-[11px] text-brand">محدوده شکار (چارک ۱)</p>
+                              <p className="mt-0.5 font-semibold tabular-nums text-brand">
+                                {snap.p25_toman ? compactFa(snap.p25_toman) : "—"}
+                              </p>
+                            </div>
+                            <div>
+                              <p className="text-[11px] text-muted-foreground">سقف بازار</p>
+                              <p className="mt-0.5 font-semibold tabular-nums">
+                                {snap.max_toman ? compactFa(snap.max_toman) : "—"}
+                              </p>
+                            </div>
+                          </div>
+                        </CardContent>
+                      </Card>
+                    );
+                  })}
+                </div>
+
+                <div className="grid gap-4 md:grid-cols-2">
+                  <Card>
+                    <CardHeader>
+                      <CardTitle className="text-base">توزیع امتیاز شکارها</CardTitle>
+                      <CardDescription>تعداد آگهی‌ها در هر بازه امتیاز معامله</CardDescription>
+                    </CardHeader>
+                    <CardContent>
+                      <BarChart
+                        data={[
+                          { label: "۵۵ تا ۶۵", value: (dealsData.deals ?? []).filter((d) => d.score >= 55 && d.score < 65).length },
+                          { label: "۶۵ تا ۷۵", value: (dealsData.deals ?? []).filter((d) => d.score >= 65 && d.score < 75).length },
+                          { label: "۷۵ تا ۸۵", value: (dealsData.deals ?? []).filter((d) => d.score >= 75 && d.score < 85).length },
+                          { label: "۸۵ به بالا", value: (dealsData.deals ?? []).filter((d) => d.score >= 85).length },
+                        ]}
+                        highlight={3}
+                        format={(n) => `${faNumber(n)} مورد`}
+                        height={180}
+                      />
+                    </CardContent>
+                  </Card>
+
+                  <Card>
+                    <CardHeader>
+                      <CardTitle className="text-base">محله‌های پرتخفیف</CardTitle>
+                      <CardDescription>تعداد آگهی‌های زیر قیمت بازار به تفکیک محله</CardDescription>
+                    </CardHeader>
+                    <CardContent>
+                      {(() => {
+                        const byDistrict: Record<string, number> = {};
+                        for (const d of dealsData.deals ?? []) {
+                          if ((d.discount_pct ?? 0) > 0 && d.district) {
+                            byDistrict[d.district] = (byDistrict[d.district] ?? 0) + 1;
+                          }
+                        }
+                        const topDistricts = Object.entries(byDistrict)
+                          .sort((a, b) => b[1] - a[1])
+                          .slice(0, 5)
+                          .map(([label, value]) => ({ label, value }));
+
+                        return topDistricts.length > 0 ? (
+                          <BarChart data={topDistricts} highlight={0} format={(n) => `${faNumber(n)}`} height={180} />
                         ) : (
-                          <p className="text-xs text-muted-foreground">داده قیمتی کافی برای نمودار موجود نیست.</p>
-                        )}
-                      </CardContent>
-                    </Card>
-                  );
-                })}
+                          <p className="text-xs text-muted-foreground">هنوز داده محله‌ای کافی ثبت نشده است.</p>
+                        );
+                      })()}
+                    </CardContent>
+                  </Card>
+                </div>
               </div>
             )}
           </TabsContent>

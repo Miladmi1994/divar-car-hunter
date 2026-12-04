@@ -4,8 +4,12 @@ import { PROVINCES } from "@/lib/iran-divisions";
 import { cn } from "@/lib/utils";
 
 interface CityPickerProps {
-  value: string;
-  onChange: (city: string) => void;
+  value?: string;
+  values?: string[];
+  multiple?: boolean;
+  maxSelect?: number;
+  onChange?: (city: string) => void;
+  onChangeMultiple?: (cities: string[]) => void;
   includeAll?: boolean;
   placeholder?: string;
 }
@@ -52,10 +56,14 @@ function foldFa(s: string) {
 }
 
 export function CityPicker({
-  value,
+  value = "",
+  values = [],
+  multiple = false,
+  maxSelect,
   onChange,
+  onChangeMultiple,
   includeAll = false,
-  placeholder = "انتخاب شهر یا شهرستان…",
+  placeholder = "همه شهرها",
 }: CityPickerProps) {
   const [open, setOpen] = useState(false);
   const [query, setQuery] = useState("");
@@ -86,18 +94,36 @@ export function CityPicker({
       const popularEntries = POPULAR_CITIES.map(
         (c) => ALL_CITY_ENTRIES.find((e) => e.city === c) ?? { city: c, province: "" },
       );
-      return includeAll
+      return includeAll && !multiple
         ? [{ city: "همه شهرها", province: "کل کشور" }, ...popularEntries]
         : popularEntries;
     }
     const matches = ALL_CITY_ENTRIES.filter(
       (e) => foldFa(e.city).includes(q) || foldFa(e.province).includes(q),
     ).slice(0, 60);
-    if (includeAll && foldFa("همه شهرها").includes(q)) {
+    if (includeAll && !multiple && foldFa("همه شهرها").includes(q)) {
       return [{ city: "همه شهرها", province: "کل کشور" }, ...matches];
     }
     return matches;
-  }, [includeAll, query]);
+  }, [includeAll, multiple, query]);
+
+  const toggleMulti = (city: string) => {
+    if (!onChangeMultiple) return;
+    if (values.includes(city)) {
+      onChangeMultiple(values.filter((c) => c !== city));
+    } else {
+      if (maxSelect && values.length >= maxSelect) return;
+      onChangeMultiple([...values, city]);
+    }
+  };
+
+  const displayLabel = multiple
+    ? values.length === 0
+      ? placeholder
+      : values.length <= 2
+        ? values.join("، ")
+        : `${values[0]}، ${values[1]} (+${values.length - 2})`
+    : value || placeholder;
 
   return (
     <div ref={containerRef} className="relative z-40">
@@ -111,7 +137,7 @@ export function CityPicker({
       >
         <span className="flex min-w-0 items-center gap-1.5 truncate">
           <MapPin className="size-3.5 shrink-0 text-muted-foreground" />
-          <span className="truncate">{value || placeholder}</span>
+          <span className="truncate">{displayLabel}</span>
         </span>
         <ChevronDown
           className={cn("size-4 shrink-0 text-muted-foreground transition-transform", open && "rotate-180")}
@@ -119,7 +145,7 @@ export function CityPicker({
       </button>
 
       {open && (
-        <div className="absolute start-0 top-full z-50 mt-1.5 w-full min-w-[250px] overflow-hidden rounded-xl border border-border bg-popover p-2 text-popover-foreground shadow-2xl">
+        <div className="absolute start-0 top-full z-50 mt-1.5 w-full min-w-[260px] overflow-hidden rounded-xl border border-border bg-popover p-2 text-popover-foreground shadow-2xl">
           <div className="relative mb-2">
             <Search className="pointer-events-none absolute start-2.5 top-1/2 size-3.5 -translate-y-1/2 text-muted-foreground" />
             <input
@@ -141,19 +167,46 @@ export function CityPicker({
             )}
           </div>
 
+          {multiple && values.length > 0 && (
+            <div className="mb-2 flex flex-wrap items-center gap-1 border-b border-border/60 pb-2">
+              {values.map((c) => (
+                <button
+                  key={c}
+                  type="button"
+                  onClick={() => toggleMulti(c)}
+                  className="inline-flex items-center gap-1 rounded-full bg-brand/15 px-2 py-0.5 text-[11px] font-medium text-brand hover:bg-brand/25"
+                >
+                  <span>{c}</span>
+                  <X className="size-3" />
+                </button>
+              ))}
+              <button
+                type="button"
+                onClick={() => onChangeMultiple?.([])}
+                className="ms-auto text-[11px] text-muted-foreground hover:text-foreground"
+              >
+                پاک کردن
+              </button>
+            </div>
+          )}
+
           <div className="max-h-60 overflow-y-auto space-y-0.5">
             {options.length === 0 ? (
               <p className="py-4 text-center text-xs text-muted-foreground">شهر یا شهرستانی پیدا نشد</p>
             ) : (
               options.map((item) => {
-                const selected = item.city === value;
+                const selected = multiple ? values.includes(item.city) : item.city === value;
                 return (
                   <button
                     key={`${item.province}-${item.city}`}
                     type="button"
                     onClick={() => {
-                      onChange(item.city);
-                      setOpen(false);
+                      if (multiple) {
+                        toggleMulti(item.city);
+                      } else {
+                        onChange?.(item.city);
+                        setOpen(false);
+                      }
                     }}
                     className={cn(
                       "flex w-full items-center justify-between gap-2 rounded-lg px-2.5 py-2 text-start text-xs whitespace-nowrap transition-colors",

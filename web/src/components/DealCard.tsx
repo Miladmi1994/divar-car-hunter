@@ -78,8 +78,10 @@ export function DealCard({
   return (
     <>
       <Card
-        className={`group flex h-full flex-col overflow-hidden transition-all hover:border-foreground/25 hover:shadow-lg ${
-          viewed ? "opacity-85" : ""
+        className={`group flex h-full flex-col overflow-hidden transition-all hover:shadow-lg ${
+          viewed
+            ? "border-red-500/70 ring-1 ring-red-500/30 hover:border-red-500"
+            : "hover:border-foreground/25"
         }`}
       >
         <div
@@ -87,7 +89,10 @@ export function DealCard({
             canShowImage ? "cursor-zoom-in" : ""
           }`}
           onClick={() => {
-            if (canShowImage) setLightboxOpen(true);
+            if (canShowImage) {
+              setLightboxOpen(true);
+              onMarkViewed?.(deal.token);
+            }
           }}
         >
           {canShowImage ? (
@@ -268,18 +273,20 @@ export function DealCard({
             className="truncate text-[11px] whitespace-nowrap text-muted-foreground"
           />
           <div className="flex shrink-0 items-center gap-1">
-            <button
-              type="button"
-              onClick={() => onToggleStar?.(deal)}
-              title={starred ? "حذف از لیست تماس (ثبت دلیل)" : "افزودن به لیست تماس ⭐"}
-              className={`inline-flex size-8 items-center justify-center rounded-lg border transition ${
-                starred
-                  ? "border-brand/50 bg-brand/15 text-brand"
-                  : "border-border bg-secondary/50 text-muted-foreground hover:text-foreground"
-              }`}
-            >
-              <Star className={`size-3.5 ${starred ? "fill-current" : ""}`} />
-            </button>
+            {onToggleStar && (
+              <button
+                type="button"
+                onClick={() => onToggleStar(deal)}
+                title={starred ? "حذف از لیست تماس (ثبت دلیل)" : "افزودن به لیست تماس ⭐"}
+                className={`inline-flex size-8 items-center justify-center rounded-lg border transition ${
+                  starred
+                    ? "border-brand/50 bg-brand/15 text-brand"
+                    : "border-border bg-secondary/50 text-muted-foreground hover:text-foreground"
+                }`}
+              >
+                <Star className={`size-3.5 ${starred ? "fill-current" : ""}`} />
+              </button>
+            )}
             {onRequestOutcome && (
               <button
                 type="button"
@@ -296,7 +303,7 @@ export function DealCard({
               title={viewed ? "دیده‌شده (کلیک برای لغو)" : "علامت‌گذاری به‌عنوان دیده‌شده"}
               className={`inline-flex size-8 items-center justify-center rounded-lg border transition ${
                 viewed
-                  ? "border-foreground/30 bg-foreground/10 text-foreground"
+                  ? "border-red-500/80 bg-red-500/15 text-red-400"
                   : "border-border bg-secondary/50 text-muted-foreground hover:text-foreground"
               }`}
             >

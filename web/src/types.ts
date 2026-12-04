@@ -87,7 +87,8 @@ export interface WatchItem {
   id: string;
   name: string;
   enabled: boolean;
-  city: string;
+  city?: string;
+  cities?: string[];
   query: string;
   min_price_toman?: number;
   max_price_toman?: number;

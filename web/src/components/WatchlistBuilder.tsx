@@ -81,7 +81,7 @@ export function WatchlistBuilder({ initialData }: WatchlistBuilderProps) {
   const [watchlist, setWatchlist] = useState<WatchlistPayload>(initialData);
   const [name, setName] = useState("");
   const [query, setQuery] = useState("");
-  const [city, setCity] = useState("تهران");
+  const [cities, setCities] = useState<string[]>(["تهران"]);
   const [minPriceMillion, setMinPriceMillion] = useState("700");
   const [maxPriceMillion, setMaxPriceMillion] = useState("1800");
   const [maxMileage, setMaxMileage] = useState("120000");
@@ -105,13 +105,16 @@ export function WatchlistBuilder({ initialData }: WatchlistBuilderProps) {
   const handleAdd = (e: React.FormEvent) => {
     e.preventDefault();
     if (!query.trim()) return;
-    const selectedCity = city.trim() || "تهران";
+    const selectedCities = cities.length > 0 ? cities : ["تهران"];
     const id = `watch-${Date.now().toString(36)}`;
+    const cityLabel = selectedCities.map((c) => CITY_LABELS[c] ?? c).join("، ");
     const nextItem: WatchItem = {
       id,
-      name: name.trim() || `${query.trim()} (${CITY_LABELS[selectedCity] ?? selectedCity})`,
+      name: name.trim() || `${query.trim()} (${cityLabel})`,
       enabled: true,
-      city: selectedCity,
+      ...(selectedCities.length === 1
+        ? { city: selectedCities[0] }
+        : { city: selectedCities[0], cities: selectedCities }),
       query: query.trim(),
       min_price_toman: Number(minPriceMillion || 0) * 1_000_000 || undefined,
       max_price_toman: Number(maxPriceMillion || 0) * 1_000_000 || undefined,
@@ -208,8 +211,14 @@ export function WatchlistBuilder({ initialData }: WatchlistBuilderProps) {
 
             <div className="grid gap-3 sm:grid-cols-3">
               <div className="space-y-1.5">
-                <label className="text-xs font-medium text-foreground">شهر</label>
-                <CityPicker value={city} onChange={setCity} placeholder="انتخاب شهر…" />
+                <label className="text-xs font-medium text-foreground">شهرها (تا ۵ شهر)</label>
+                <CityPicker
+                  multiple
+                  maxSelect={5}
+                  values={cities}
+                  onChangeMultiple={setCities}
+                  placeholder="انتخاب شهرها…"
+                />
               </div>
               <div className="space-y-1.5">
                 <label className="text-xs font-medium text-foreground">حداقل بودجه (میلیون)</label>
@@ -327,7 +336,9 @@ export function WatchlistBuilder({ initialData }: WatchlistBuilderProps) {
                   <div className="flex flex-wrap items-center gap-1.5">
                     <span className="truncate text-sm font-medium">{w.name}</span>
                     <Badge variant="outline" className="text-[11px] whitespace-nowrap">
-                      {CITY_LABELS[w.city] ?? w.city}
+                      {w.cities && w.cities.length > 0
+                        ? w.cities.map((c) => CITY_LABELS[c] ?? c).join("، ")
+                        : CITY_LABELS[w.city ?? ""] ?? w.city ?? "تهران"}
                     </Badge>
                     {w.gearbox && (
                       <Badge variant="secondary" className="text-[11px] whitespace-nowrap">
