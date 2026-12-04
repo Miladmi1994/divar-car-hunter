@@ -4,6 +4,7 @@ import { Badge } from "@/components/ui/badge";
 import { Button } from "@/components/ui/button";
 import { Card, CardContent, CardDescription, CardHeader, CardTitle } from "@/components/ui/card";
 import { BarChart, compactFa } from "@/components/ui/chart";
+import { Combobox } from "@/components/ui/combobox";
 import { EmptyState } from "@/components/ui/empty-state";
 import { RelativeTime } from "@/components/ui/relative-time";
 import { SearchInput } from "@/components/ui/search-input";
@@ -12,6 +13,7 @@ import { Skeleton } from "@/components/ui/skeleton";
 import { Stat } from "@/components/ui/stat";
 import { Switch } from "@/components/ui/switch";
 import { Tabs, TabsContent, TabsList, TabsTrigger } from "@/components/ui/tabs";
+import { PROVINCES } from "@/lib/iran-divisions";
 import { formatJalali } from "@/lib/jalali";
 import { faNumber, faPercent } from "@/lib/utils";
 import { DealCard } from "./components/DealCard";
@@ -42,12 +44,32 @@ const MIN_SCORE_OPTIONS = [
   { value: "80", label: "شکار عالی (۸۰+)" },
 ];
 
+const TIME_RANGE_OPTIONS = [
+  { value: "all", label: "همه زمان‌ها" },
+  { value: "today", label: "امروز (۲۴ ساعت اخیر)" },
+  { value: "3d", label: "۳ روز اخیر" },
+  { value: "7d", label: "۷ روز اخیر" },
+];
+
+const ALL_CITY_FILTER_OPTIONS = ["همه شهرها", ...Array.from(new Set(PROVINCES.flatMap((p) => p.cities)))];
+
+const CITY_SLUG_TO_FA: Record<string, string> = {
+  tehran: "تهران",
+  karaj: "کرج",
+  mashhad: "مشهد",
+  isfahan: "اصفهان",
+  shiraz: "شیراز",
+  tabriz: "تبریز",
+};
+
 export function App() {
   const [dealsData, setDealsData] = useState<DealsPayload | null>(null);
   const [watchlistData, setWatchlistData] = useState<WatchlistPayload | null>(null);
   const [loading, setLoading] = useState(true);
   const [search, setSearch] = useState("");
   const [selectedWatch, setSelectedWatch] = useState("all");
+  const [selectedCity, setSelectedCity] = useState("همه شهرها");
+  const [timeRange, setTimeRange] = useState("all");
   const [priceRange, setPriceRange] = useState("all");
   const [minScore, setMinScore] = useState("0");
   const [sortBy, setSortBy] = useState("score");
@@ -87,6 +109,20 @@ export function App() {
 
     const filtered = list.filter((d) => {
       if (selectedWatch !== "all" && d.watch_id !== selectedWatch) return false;
+      if (selectedCity && selectedCity !== "همه شهرها") {
+        const dealCityFa = CITY_SLUG_TO_FA[d.city] ?? d.city;
+        if (dealCityFa !== selectedCity && d.city !== selectedCity) return false;
+      }
+      if (timeRange !== "all" && d.found_at) {
+        const ageMs = Date.now() - new Date(d.found_at).getTime();
+        const maxAgeMs =
+          timeRange === "today"
+            ? 86_400_000
+            : timeRange === "3d"
+              ? 3 * 86_400_000
+              : 7 * 86_400_000;
+        if (ageMs > maxAgeMs) return false;
+      }
       if (d.score < minScoreNum) return false;
       if (onlyBelowMarket && (d.discount_pct === null || d.discount_pct <= 0)) return false;
       if (onlyPersonal && !d.flags.includes("فروشنده شخصی")) return false;
@@ -122,7 +158,7 @@ export function App() {
       if (sortBy === "newest") return (b.found_at || "").localeCompare(a.found_at || "");
       return b.score - a.score;
     });
-  }, [dealsData, search, selectedWatch, priceRange, minScore, sortBy, onlyBelowMarket, onlyPersonal, hideInstallment]);
+  }, [dealsData, search, selectedWatch, selectedCity, timeRange, priceRange, minScore, sortBy, onlyBelowMarket, onlyPersonal, hideInstallment]);
 
   const totalDeals = dealsData?.deals.length ?? 0;
   const totalScanned = dealsData?.stats?.total_scanned_last_run ?? 0;
@@ -132,6 +168,8 @@ export function App() {
   const resetFilters = () => {
     setSearch("");
     setSelectedWatch("all");
+    setSelectedCity("همه شهرها");
+    setTimeRange("all");
     setPriceRange("all");
     setMinScore("0");
     setOnlyBelowMarket(false);
@@ -211,7 +249,7 @@ export function App() {
           <TabsContent value="deals" className="space-y-4">
             <Card className="border-border/80 bg-card/70">
               <CardContent className="space-y-4 pt-5">
-                <div className="grid gap-3 sm:grid-cols-2 lg:grid-cols-5">
+                <div className="grid gap-3 sm:grid-cols-2 lg:grid-cols-6">
                   <div className="lg:col-span-2">
                     <SearchInput
                       value={search}
@@ -219,6 +257,13 @@ export function App() {
                       placeholder="جست‌وجو در عنوان، محله یا برچسب…"
                     />
                   </div>
+                  <Combobox
+                    options={ALL_CITY_FILTER_OPTIONS}
+                    value={selectedCity}
+                    onChange={setSelectedCity}
+                    placeholder="همه شهرها…"
+                    emptyText="شهری پیدا نشد"
+                  />
                   <Select
                     options={watchOptions}
                     value={selectedWatch}
@@ -252,8 +297,14 @@ export function App() {
                     </label>
                   </div>
 
-                  <div className="flex items-center gap-2">
+                  <div className="flex flex-wrap items-center gap-2">
                     <SlidersHorizontal className="size-3.5 text-muted-foreground" />
+                    <Select
+                      className="h-8 text-xs"
+                      options={TIME_RANGE_OPTIONS}
+                      value={timeRange}
+                      onChange={(e) => setTimeRange(e.target.value)}
+                    />
                     <Select
                       className="h-8 text-xs"
                       options={MIN_SCORE_OPTIONS}

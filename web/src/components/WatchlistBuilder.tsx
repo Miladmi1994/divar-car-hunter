@@ -3,10 +3,12 @@ import { Plus, Trash2 } from "lucide-react";
 import { Badge } from "@/components/ui/badge";
 import { Button } from "@/components/ui/button";
 import { Card, CardContent, CardDescription, CardHeader, CardTitle } from "@/components/ui/card";
+import { Combobox } from "@/components/ui/combobox";
 import { CopyButton } from "@/components/ui/copy-button";
 import { Input } from "@/components/ui/input";
 import { Select } from "@/components/ui/select";
 import { Switch } from "@/components/ui/switch";
+import { PROVINCES } from "@/lib/iran-divisions";
 import { faNumber } from "@/lib/utils";
 import type { WatchItem, WatchlistPayload } from "../types";
 
@@ -14,14 +16,16 @@ interface WatchlistBuilderProps {
   initialData: WatchlistPayload;
 }
 
-const CITY_OPTIONS = [
-  { value: "tehran", label: "تهران" },
-  { value: "karaj", label: "کرج" },
-  { value: "mashhad", label: "مشهد" },
-  { value: "isfahan", label: "اصفهان" },
-  { value: "shiraz", label: "شیراز" },
-  { value: "tabriz", label: "تبریز" },
-];
+const ALL_CITIES = Array.from(new Set(PROVINCES.flatMap((p) => p.cities)));
+
+const CITY_LABELS: Record<string, string> = {
+  tehran: "تهران",
+  karaj: "کرج",
+  mashhad: "مشهد",
+  isfahan: "اصفهان",
+  shiraz: "شیراز",
+  tabriz: "تبریز",
+};
 
 const BODY_TYPE_OPTIONS = [
   { value: "", label: "همه بدنه ها" },
@@ -59,7 +63,7 @@ export function WatchlistBuilder({ initialData }: WatchlistBuilderProps) {
   const [watchlist, setWatchlist] = useState<WatchlistPayload>(initialData);
   const [name, setName] = useState("");
   const [query, setQuery] = useState("");
-  const [city, setCity] = useState("tehran");
+  const [city, setCity] = useState("تهران");
   const [minPriceMillion, setMinPriceMillion] = useState("500");
   const [maxPriceMillion, setMaxPriceMillion] = useState("1800");
   const [maxMileage, setMaxMileage] = useState("120000");
@@ -74,12 +78,13 @@ export function WatchlistBuilder({ initialData }: WatchlistBuilderProps) {
   const handleAdd = (e: React.FormEvent) => {
     e.preventDefault();
     if (!query.trim()) return;
-    const id = `${city}-${Date.now().toString(36)}`;
+    const selectedCity = city.trim() || "تهران";
+    const id = `watch-${Date.now().toString(36)}`;
     const nextItem: WatchItem = {
       id,
-      name: name.trim() || `${query.trim()} (${CITY_OPTIONS.find((c) => c.value === city)?.label ?? city})`,
+      name: name.trim() || `${query.trim()} (${CITY_LABELS[selectedCity] ?? selectedCity})`,
       enabled: true,
-      city,
+      city: selectedCity,
       query: query.trim(),
       min_price_toman: Number(minPriceMillion || 0) * 1_000_000 || undefined,
       max_price_toman: Number(maxPriceMillion || 0) * 1_000_000 || undefined,
@@ -147,8 +152,14 @@ export function WatchlistBuilder({ initialData }: WatchlistBuilderProps) {
 
             <div className="grid gap-4 sm:grid-cols-2 lg:grid-cols-4">
               <div className="space-y-1.5">
-                <label className="text-xs font-medium text-foreground">شهر</label>
-                <Select options={CITY_OPTIONS} value={city} onChange={(e) => setCity(e.target.value)} />
+                <label className="text-xs font-medium text-foreground">شهر (همه شهرهای ایران)</label>
+                <Combobox
+                  options={ALL_CITIES}
+                  value={city}
+                  onChange={setCity}
+                  placeholder="جست‌وجوی شهر…"
+                  emptyText="شهری پیدا نشد"
+                />
               </div>
               <div className="space-y-1.5">
                 <label className="text-xs font-medium text-foreground">حداقل بودجه (میلیون)</label>
@@ -233,7 +244,7 @@ export function WatchlistBuilder({ initialData }: WatchlistBuilderProps) {
                   <div className="flex flex-wrap items-center gap-2">
                     <span className="truncate text-sm font-medium">{w.name}</span>
                     <Badge variant="outline" className="text-[11px]">
-                      {CITY_OPTIONS.find((c) => c.value === w.city)?.label ?? w.city}
+                      {CITY_LABELS[w.city] ?? w.city}
                     </Badge>
                     {w.gearbox && (
                       <Badge variant="secondary" className="text-[11px]">
