@@ -1,7 +1,5 @@
 @import "tailwindcss";
 
-@import url("https://fonts.googleapis.com/css2?family=Vazirmatn:wght@400;500;600;700&display=swap");
-
 /* --- vibefarsi:theme-graphite --- */
 /* گرافیت، مینیمال فنی و تم پیش‌فرض. این بلوک را در :root بگذارید. */
 :root {
@@ -51,7 +49,9 @@
   --press: scale(0.98);
   --motion: 200ms;
   --motion-ease: cubic-bezier(0.2, 0, 0, 1);
-  --backdrop: none;
+  --backdrop: radial-gradient(ellipse 80% 45% at 50% -10%, oklch(0.8 0.165 65 / 0.08), transparent);
+  --type-body: "Vazirmatn", ui-sans-serif, system-ui, sans-serif;
+  --type-display: "Vazirmatn", ui-sans-serif, system-ui, sans-serif;
   --spacing: 0.25rem;
 }
 /* --- vibefarsi:theme-graphite-end --- */
@@ -103,6 +103,12 @@
 }
 
 @layer base {
+  html, body {
+    font-family: "Vazirmatn", ui-sans-serif, system-ui, sans-serif;
+    background-color: var(--background);
+    color: var(--foreground);
+  }
+
   body {
     font-size: 16.5px;
     line-height: 1.8;

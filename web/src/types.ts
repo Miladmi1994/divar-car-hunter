@@ -51,6 +51,10 @@ export interface WatchItem {
   min_price_toman?: number;
   max_price_toman?: number;
   max_mileage_km?: number;
+  body_type?: string[];
+  gearbox?: string;
+  chassis_status?: string;
+  body_status?: string[];
   seller_type?: "personal" | "shop";
   installment?: boolean;
   only_photo?: boolean;

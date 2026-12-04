@@ -1,5 +1,5 @@
 import { useEffect, useMemo, useState } from "react";
-import { BarChart3, Car, Filter, RefreshCw, Send, Sparkles } from "lucide-react";
+import { BarChart3, Car, Filter, RefreshCw, Send, SlidersHorizontal, Sparkles } from "lucide-react";
 import { Badge } from "@/components/ui/badge";
 import { Button } from "@/components/ui/button";
 import { Card, CardContent, CardDescription, CardHeader, CardTitle } from "@/components/ui/card";
@@ -10,6 +10,7 @@ import { SearchInput } from "@/components/ui/search-input";
 import { Select } from "@/components/ui/select";
 import { Skeleton } from "@/components/ui/skeleton";
 import { Stat } from "@/components/ui/stat";
+import { Switch } from "@/components/ui/switch";
 import { Tabs, TabsContent, TabsList, TabsTrigger } from "@/components/ui/tabs";
 import { formatJalali } from "@/lib/jalali";
 import { faNumber, faPercent } from "@/lib/utils";
@@ -22,7 +23,23 @@ const SORT_OPTIONS = [
   { value: "score", label: "بالاترین امتیاز" },
   { value: "discount", label: "بیشترین تخفیف از بازار" },
   { value: "cheapest", label: "ارزان‌ترین قیمت" },
+  { value: "mileage", label: "کم‌کارکردترین" },
   { value: "newest", label: "جدیدترین" },
+];
+
+const PRICE_RANGE_OPTIONS = [
+  { value: "all", label: "همه قیمت‌ها" },
+  { value: "under1b", label: "زیر ۱ میلیارد" },
+  { value: "1b-2b", label: "۱ تا ۲ میلیارد" },
+  { value: "2b-3.5b", label: "۲ تا ۳.۵ میلیارد" },
+  { value: "over3.5b", label: "بالای ۳.۵ میلیارد" },
+];
+
+const MIN_SCORE_OPTIONS = [
+  { value: "0", label: "همه امتیازها" },
+  { value: "60", label: "امتیاز ۶۰ به بالا" },
+  { value: "70", label: "امتیاز ۷۰ به بالا" },
+  { value: "80", label: "شکار عالی (۸۰+)" },
 ];
 
 export function App() {
@@ -31,7 +48,12 @@ export function App() {
   const [loading, setLoading] = useState(true);
   const [search, setSearch] = useState("");
   const [selectedWatch, setSelectedWatch] = useState("all");
+  const [priceRange, setPriceRange] = useState("all");
+  const [minScore, setMinScore] = useState("0");
   const [sortBy, setSortBy] = useState("score");
+  const [onlyBelowMarket, setOnlyBelowMarket] = useState(false);
+  const [onlyPersonal, setOnlyPersonal] = useState(false);
+  const [hideInstallment, setHideInstallment] = useState(true);
 
   const loadData = async () => {
     setLoading(true);
@@ -55,18 +77,36 @@ export function App() {
   const watchOptions = useMemo(() => {
     const base = [{ value: "all", label: "همه خودروها" }];
     if (!watchlistData) return base;
-    return [
-      ...base,
-      ...watchlistData.watches.map((w) => ({ value: w.id, label: w.name })),
-    ];
+    return [...base, ...watchlistData.watches.map((w) => ({ value: w.id, label: w.name }))];
   }, [watchlistData]);
 
   const filteredDeals = useMemo(() => {
     const list = dealsData?.deals ?? [];
     const q = search.trim().toLowerCase();
+    const minScoreNum = Number(minScore);
 
     const filtered = list.filter((d) => {
       if (selectedWatch !== "all" && d.watch_id !== selectedWatch) return false;
+      if (d.score < minScoreNum) return false;
+      if (onlyBelowMarket && (d.discount_pct === null || d.discount_pct <= 0)) return false;
+      if (onlyPersonal && !d.flags.includes("فروشنده شخصی")) return false;
+      if (
+        hideInstallment &&
+        (d.title.includes("اقساط") ||
+          d.title.includes("تسهیلات") ||
+          d.flags.some((f) => f.includes("اقساط")))
+      ) {
+        return false;
+      }
+
+      if (priceRange !== "all" && d.price_toman !== null) {
+        const p = d.price_toman;
+        if (priceRange === "under1b" && p >= 1_000_000_000) return false;
+        if (priceRange === "1b-2b" && (p < 1_000_000_000 || p > 2_000_000_000)) return false;
+        if (priceRange === "2b-3.5b" && (p < 2_000_000_000 || p > 3_500_000_000)) return false;
+        if (priceRange === "over3.5b" && p <= 3_500_000_000) return false;
+      }
+
       if (!q) return true;
       return (
         d.title.toLowerCase().includes(q) ||
@@ -78,28 +118,39 @@ export function App() {
     return [...filtered].sort((a, b) => {
       if (sortBy === "discount") return (b.discount_pct ?? -999) - (a.discount_pct ?? -999);
       if (sortBy === "cheapest") return (a.price_toman ?? 1e15) - (b.price_toman ?? 1e15);
+      if (sortBy === "mileage") return (a.mileage_km ?? 1e9) - (b.mileage_km ?? 1e9);
       if (sortBy === "newest") return (b.found_at || "").localeCompare(a.found_at || "");
       return b.score - a.score;
     });
-  }, [dealsData, search, selectedWatch, sortBy]);
+  }, [dealsData, search, selectedWatch, priceRange, minScore, sortBy, onlyBelowMarket, onlyPersonal, hideInstallment]);
 
   const totalDeals = dealsData?.deals.length ?? 0;
   const totalScanned = dealsData?.stats?.total_scanned_last_run ?? 0;
   const avgDiscount = dealsData?.stats?.avg_discount_pct ?? 0;
   const activeWatches = watchlistData?.watches.filter((w) => w.enabled).length ?? 0;
 
+  const resetFilters = () => {
+    setSearch("");
+    setSelectedWatch("all");
+    setPriceRange("all");
+    setMinScore("0");
+    setOnlyBelowMarket(false);
+    setOnlyPersonal(false);
+    setHideInstallment(true);
+  };
+
   return (
     <div className="min-h-screen bg-background text-foreground">
-      <header className="border-b border-border bg-card/60 backdrop-blur-sm">
-        <div className="mx-auto flex max-w-6xl flex-wrap items-center justify-between gap-4 px-4 py-4">
+      <header className="sticky top-0 z-20 border-b border-border/80 bg-background/80 backdrop-blur-md">
+        <div className="mx-auto flex max-w-6xl flex-wrap items-center justify-between gap-4 px-4 py-3.5">
           <div className="flex items-center gap-3">
-            <div className="flex size-11 items-center justify-center rounded-xl bg-primary/15 text-primary">
+            <div className="flex size-11 items-center justify-center rounded-xl border border-brand/30 bg-brand/15 text-brand shadow-sm">
               <Car className="size-6" strokeWidth={1.75} />
             </div>
             <div>
               <div className="flex items-center gap-2">
-                <h1 className="text-lg font-bold tracking-normal">شکارچی هوشمند خودرو دیوار</h1>
-                <Badge variant="outline" className="hidden sm:inline-flex">
+                <h1 className="text-lg font-bold">شکارچی هوشمند خودرو دیوار</h1>
+                <Badge variant="outline" className="hidden border-brand/30 text-brand sm:inline-flex">
                   <Sparkles className="me-1 size-3" />
                   Divar MCP
                 </Badge>
@@ -119,7 +170,7 @@ export function App() {
 
           <Button variant="outline" size="sm" onClick={() => void loadData()} className="gap-1.5">
             <RefreshCw className="size-3.5" />
-            بروزرسانی داده‌ها
+            بروزرسانی
           </Button>
         </div>
       </header>
@@ -137,11 +188,11 @@ export function App() {
           <Stat label="فیلترهای فعال" value={faNumber(activeWatches)} unit="خودرو" />
         </section>
 
-        <Tabs defaultValue="deals" className="space-y-4">
+        <Tabs defaultValue="deals" className="space-y-5">
           <TabsList aria-label="بخش‌های داشبورد">
             <TabsTrigger value="deals" className="gap-1.5">
               <Car className="size-4" />
-              شکارهای برتر
+              شکارهای برتر ({faNumber(filteredDeals.length)})
             </TabsTrigger>
             <TabsTrigger value="market" className="gap-1.5">
               <BarChart3 className="size-4" />
@@ -158,23 +209,61 @@ export function App() {
           </TabsList>
 
           <TabsContent value="deals" className="space-y-4">
-            <div className="grid gap-3 sm:grid-cols-3">
-              <SearchInput
-                value={search}
-                onChange={setSearch}
-                placeholder="جست‌وجو در عنوان، محله یا برچسب…"
-              />
-              <Select
-                options={watchOptions}
-                value={selectedWatch}
-                onChange={(e) => setSelectedWatch(e.target.value)}
-              />
-              <Select
-                options={SORT_OPTIONS}
-                value={sortBy}
-                onChange={(e) => setSortBy(e.target.value)}
-              />
-            </div>
+            <Card className="border-border/80 bg-card/70">
+              <CardContent className="space-y-4 pt-5">
+                <div className="grid gap-3 sm:grid-cols-2 lg:grid-cols-5">
+                  <div className="lg:col-span-2">
+                    <SearchInput
+                      value={search}
+                      onChange={setSearch}
+                      placeholder="جست‌وجو در عنوان، محله یا برچسب…"
+                    />
+                  </div>
+                  <Select
+                    options={watchOptions}
+                    value={selectedWatch}
+                    onChange={(e) => setSelectedWatch(e.target.value)}
+                  />
+                  <Select
+                    options={PRICE_RANGE_OPTIONS}
+                    value={priceRange}
+                    onChange={(e) => setPriceRange(e.target.value)}
+                  />
+                  <Select
+                    options={SORT_OPTIONS}
+                    value={sortBy}
+                    onChange={(e) => setSortBy(e.target.value)}
+                  />
+                </div>
+
+                <div className="flex flex-wrap items-center justify-between gap-4 border-t border-border/60 pt-3">
+                  <div className="flex flex-wrap items-center gap-5">
+                    <label className="flex cursor-pointer items-center gap-2 text-xs font-medium text-foreground">
+                      <Switch checked={onlyBelowMarket} onCheckedChange={setOnlyBelowMarket} />
+                      فقط زیر قیمت بازار
+                    </label>
+                    <label className="flex cursor-pointer items-center gap-2 text-xs font-medium text-foreground">
+                      <Switch checked={onlyPersonal} onCheckedChange={setOnlyPersonal} />
+                      فقط فروشنده شخصی
+                    </label>
+                    <label className="flex cursor-pointer items-center gap-2 text-xs font-medium text-foreground">
+                      <Switch checked={hideInstallment} onCheckedChange={setHideInstallment} />
+                      حذف آگهی‌های اقساطی
+                    </label>
+                  </div>
+
+                  <div className="flex items-center gap-2">
+                    <SlidersHorizontal className="size-3.5 text-muted-foreground" />
+                    <Select
+                      className="h-8 text-xs"
+                      options={MIN_SCORE_OPTIONS}
+                      value={minScore}
+                      onChange={(e) => setMinScore(e.target.value)}
+                    />
+                  </div>
+                </div>
+              </CardContent>
+            </Card>
 
             {loading ? (
               <div className="grid gap-4 sm:grid-cols-2 lg:grid-cols-3">
@@ -184,11 +273,11 @@ export function App() {
               </div>
             ) : filteredDeals.length === 0 ? (
               <EmptyState
-                title="آگهی‌ای با این فیلتر پیدا نشد"
-                description="فیلتر جست‌وجو را تغییر دهید یا منتظر اجرای بعدی ربات در گیت‌هاب بمانید."
+                title="آگهی‌ای با این فیلترها پیدا نشد"
+                description="فیلترهای قیمت، امتیاز یا جست‌وجو را تغییر دهید یا بازنشانی کنید."
                 action={
-                  <Button variant="outline" size="sm" onClick={() => { setSearch(""); setSelectedWatch("all"); }}>
-                    پاک کردن فیلترها
+                  <Button variant="outline" size="sm" onClick={resetFilters}>
+                    پاک کردن همه فیلترها
                   </Button>
                 }
               />
