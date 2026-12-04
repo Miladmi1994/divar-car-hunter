@@ -1,7 +1,7 @@
 {
   "settings": {
     "min_deal_score": 55,
-    "max_details_per_run": 6,
+    "max_details_per_run": 12,
     "max_deals_stored": 100,
     "notify_only_priced": true
   },

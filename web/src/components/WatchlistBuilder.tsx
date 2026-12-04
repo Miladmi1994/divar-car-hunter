@@ -3,20 +3,17 @@ import { Plus, Trash2 } from "lucide-react";
 import { Badge } from "@/components/ui/badge";
 import { Button } from "@/components/ui/button";
 import { Card, CardContent, CardDescription, CardHeader, CardTitle } from "@/components/ui/card";
-import { Combobox } from "@/components/ui/combobox";
 import { CopyButton } from "@/components/ui/copy-button";
 import { Input } from "@/components/ui/input";
 import { Select } from "@/components/ui/select";
 import { Switch } from "@/components/ui/switch";
-import { PROVINCES } from "@/lib/iran-divisions";
 import { faNumber } from "@/lib/utils";
+import { CityPicker } from "./CityPicker";
 import type { WatchItem, WatchlistPayload } from "../types";
 
 interface WatchlistBuilderProps {
   initialData: WatchlistPayload;
 }
-
-const ALL_CITIES = Array.from(new Set(PROVINCES.flatMap((p) => p.cities)));
 
 const CITY_LABELS: Record<string, string> = {
   tehran: "تهران",
@@ -153,13 +150,7 @@ export function WatchlistBuilder({ initialData }: WatchlistBuilderProps) {
             <div className="grid gap-4 sm:grid-cols-2 lg:grid-cols-4">
               <div className="space-y-1.5">
                 <label className="text-xs font-medium text-foreground">شهر (همه شهرهای ایران)</label>
-                <Combobox
-                  options={ALL_CITIES}
-                  value={city}
-                  onChange={setCity}
-                  placeholder="جست‌وجوی شهر…"
-                  emptyText="شهری پیدا نشد"
-                />
+                <CityPicker value={city} onChange={setCity} placeholder="انتخاب شهر…" />
               </div>
               <div className="space-y-1.5">
                 <label className="text-xs font-medium text-foreground">حداقل بودجه (میلیون)</label>

@@ -16,8 +16,33 @@ export interface Deal {
   price_dropped?: boolean;
   url: string;
   thumbnail?: string | null;
+  images?: string[];
+  description?: string | null;
+  specs?: Record<string, string>;
+  seller_label?: string | null;
+  has_chat?: boolean;
   found_at: string;
 }
+
+export interface CardDisplayConfig {
+  showMileage: boolean;
+  showLocation: boolean;
+  showMarketCompare: boolean;
+  showFlags: boolean;
+  showDescription: boolean;
+  showSpecs: boolean;
+  showSellerMeta: boolean;
+}
+
+export const DEFAULT_CARD_DISPLAY: CardDisplayConfig = {
+  showMileage: true,
+  showLocation: true,
+  showMarketCompare: true,
+  showFlags: true,
+  showDescription: true,
+  showSpecs: true,
+  showSellerMeta: true,
+};
 
 export interface MarketSnapshot {
   watch_id: string;

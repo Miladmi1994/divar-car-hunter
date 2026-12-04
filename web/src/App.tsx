@@ -1,10 +1,9 @@
 import { useEffect, useMemo, useState } from "react";
-import { BarChart3, Car, Filter, RefreshCw, Send, SlidersHorizontal, Sparkles } from "lucide-react";
+import { BarChart3, Car, EyeOff, Filter, RefreshCw, Send, Settings2, SlidersHorizontal, Sparkles } from "lucide-react";
 import { Badge } from "@/components/ui/badge";
 import { Button } from "@/components/ui/button";
 import { Card, CardContent, CardDescription, CardHeader, CardTitle } from "@/components/ui/card";
 import { BarChart, compactFa } from "@/components/ui/chart";
-import { Combobox } from "@/components/ui/combobox";
 import { EmptyState } from "@/components/ui/empty-state";
 import { RelativeTime } from "@/components/ui/relative-time";
 import { SearchInput } from "@/components/ui/search-input";
@@ -13,13 +12,31 @@ import { Skeleton } from "@/components/ui/skeleton";
 import { Stat } from "@/components/ui/stat";
 import { Switch } from "@/components/ui/switch";
 import { Tabs, TabsContent, TabsList, TabsTrigger } from "@/components/ui/tabs";
-import { PROVINCES } from "@/lib/iran-divisions";
 import { formatJalali } from "@/lib/jalali";
 import { faNumber, faPercent } from "@/lib/utils";
+import { CityPicker } from "./components/CityPicker";
 import { DealCard } from "./components/DealCard";
 import { TelegramSetup } from "./components/TelegramSetup";
 import { WatchlistBuilder } from "./components/WatchlistBuilder";
-import type { DealsPayload, WatchlistPayload } from "./types";
+import {
+  DEFAULT_CARD_DISPLAY,
+  type CardDisplayConfig,
+  type DealsPayload,
+  type WatchlistPayload,
+} from "./types";
+
+const DISPLAY_STORAGE_KEY = "divar_hunter_card_display";
+const VIEWED_STORAGE_KEY = "divar_hunter_viewed_tokens";
+
+function loadJsonStorage<T>(key: string, fallback: T): T {
+  try {
+    const raw = localStorage.getItem(key);
+    if (raw) return { ...fallback, ...JSON.parse(raw) };
+  } catch {
+    // ignore
+  }
+  return fallback;
+}
 
 const SORT_OPTIONS = [
   { value: "score", label: "بالاترین امتیاز" },
@@ -51,8 +68,6 @@ const TIME_RANGE_OPTIONS = [
   { value: "7d", label: "۷ روز اخیر" },
 ];
 
-const ALL_CITY_FILTER_OPTIONS = ["همه شهرها", ...Array.from(new Set(PROVINCES.flatMap((p) => p.cities)))];
-
 const CITY_SLUG_TO_FA: Record<string, string> = {
   tehran: "تهران",
   karaj: "کرج",
@@ -61,6 +76,16 @@ const CITY_SLUG_TO_FA: Record<string, string> = {
   shiraz: "شیراز",
   tabriz: "تبریز",
 };
+
+const DISPLAY_FEATURE_LABELS: { key: keyof CardDisplayConfig; label: string }[] = [
+  { key: "showMarketCompare", label: "مقایسه و کپسول زیر قیمت بازار" },
+  { key: "showMileage", label: "کارکرد خودرو" },
+  { key: "showLocation", label: "شهر و محله" },
+  { key: "showSpecs", label: "مشخصات فنی (سال، رنگ، شاسی...)" },
+  { key: "showDescription", label: "توضیحات فروشنده" },
+  { key: "showFlags", label: "برچسب‌های هوشمند" },
+  { key: "showSellerMeta", label: "نوع فروشنده و وضعیت چت" },
+];
 
 export function App() {
   const [dealsData, setDealsData] = useState<DealsPayload | null>(null);
@@ -76,6 +101,41 @@ export function App() {
   const [onlyBelowMarket, setOnlyBelowMarket] = useState(false);
   const [onlyPersonal, setOnlyPersonal] = useState(false);
   const [hideInstallment, setHideInstallment] = useState(true);
+  const [hideViewed, setHideViewed] = useState(false);
+  const [showCardSettings, setShowCardSettings] = useState(false);
+
+  const [cardDisplay, setCardDisplay] = useState<CardDisplayConfig>(() =>
+    loadJsonStorage(DISPLAY_STORAGE_KEY, DEFAULT_CARD_DISPLAY),
+  );
+  const [viewedTokens, setViewedTokens] = useState<Record<string, boolean>>(() =>
+    loadJsonStorage<Record<string, boolean>>(VIEWED_STORAGE_KEY, {}),
+  );
+
+  const toggleDisplayFeature = (key: keyof CardDisplayConfig) => {
+    setCardDisplay((prev) => {
+      const next = { ...prev, [key]: !prev[key] };
+      localStorage.setItem(DISPLAY_STORAGE_KEY, JSON.stringify(next));
+      return next;
+    });
+  };
+
+  const markViewed = (token: string) => {
+    setViewedTokens((prev) => {
+      if (prev[token]) return prev;
+      const next = { ...prev, [token]: true };
+      localStorage.setItem(VIEWED_STORAGE_KEY, JSON.stringify(next));
+      return next;
+    });
+  };
+
+  const toggleViewed = (token: string) => {
+    setViewedTokens((prev) => {
+      const next = { ...prev, [token]: !prev[token] };
+      if (!next[token]) delete next[token];
+      localStorage.setItem(VIEWED_STORAGE_KEY, JSON.stringify(next));
+      return next;
+    });
+  };
 
   const loadData = async () => {
     setLoading(true);
@@ -123,6 +183,7 @@ export function App() {
               : 7 * 86_400_000;
         if (ageMs > maxAgeMs) return false;
       }
+      if (hideViewed && viewedTokens[d.token]) return false;
       if (d.score < minScoreNum) return false;
       if (onlyBelowMarket && (d.discount_pct === null || d.discount_pct <= 0)) return false;
       if (onlyPersonal && !d.flags.includes("فروشنده شخصی")) return false;
@@ -147,6 +208,7 @@ export function App() {
       return (
         d.title.toLowerCase().includes(q) ||
         (d.district ?? "").toLowerCase().includes(q) ||
+        (d.description ?? "").toLowerCase().includes(q) ||
         d.flags.some((f) => f.toLowerCase().includes(q))
       );
     });
@@ -158,7 +220,21 @@ export function App() {
       if (sortBy === "newest") return (b.found_at || "").localeCompare(a.found_at || "");
       return b.score - a.score;
     });
-  }, [dealsData, search, selectedWatch, selectedCity, timeRange, priceRange, minScore, sortBy, onlyBelowMarket, onlyPersonal, hideInstallment]);
+  }, [
+    dealsData,
+    search,
+    selectedWatch,
+    selectedCity,
+    timeRange,
+    priceRange,
+    minScore,
+    sortBy,
+    onlyBelowMarket,
+    onlyPersonal,
+    hideInstallment,
+    hideViewed,
+    viewedTokens,
+  ]);
 
   const totalDeals = dealsData?.deals.length ?? 0;
   const totalScanned = dealsData?.stats?.total_scanned_last_run ?? 0;
@@ -175,6 +251,7 @@ export function App() {
     setOnlyBelowMarket(false);
     setOnlyPersonal(false);
     setHideInstallment(true);
+    setHideViewed(false);
   };
 
   return (
@@ -254,15 +331,14 @@ export function App() {
                     <SearchInput
                       value={search}
                       onChange={setSearch}
-                      placeholder="جست‌وجو در عنوان، محله یا برچسب…"
+                      placeholder="جست‌وجو در عنوان، محله یا توضیحات…"
                     />
                   </div>
-                  <Combobox
-                    options={ALL_CITY_FILTER_OPTIONS}
+                  <CityPicker
                     value={selectedCity}
                     onChange={setSelectedCity}
-                    placeholder="همه شهرها…"
-                    emptyText="شهری پیدا نشد"
+                    includeAll
+                    placeholder="همه شهرها"
                   />
                   <Select
                     options={watchOptions}
@@ -295,6 +371,11 @@ export function App() {
                       <Switch checked={hideInstallment} onCheckedChange={setHideInstallment} />
                       حذف آگهی‌های اقساطی
                     </label>
+                    <label className="flex cursor-pointer items-center gap-2 text-xs font-medium text-foreground">
+                      <Switch checked={hideViewed} onCheckedChange={setHideViewed} />
+                      <EyeOff className="size-3.5 text-muted-foreground" />
+                      مخفی کردن دیده‌شده‌ها
+                    </label>
                   </div>
 
                   <div className="flex flex-wrap items-center gap-2">
@@ -311,8 +392,40 @@ export function App() {
                       value={minScore}
                       onChange={(e) => setMinScore(e.target.value)}
                     />
+                    <Button
+                      type="button"
+                      variant={showCardSettings ? "default" : "outline"}
+                      size="sm"
+                      onClick={() => setShowCardSettings((s) => !s)}
+                      className="h-8 gap-1.5 text-xs"
+                    >
+                      <Settings2 className="size-3.5" />
+                      تنظیمات کارت
+                    </Button>
                   </div>
                 </div>
+
+                {showCardSettings && (
+                  <div className="rounded-xl border border-border bg-background/60 p-4">
+                    <p className="mb-3 text-xs font-semibold text-foreground">
+                      انتخاب کنید کدام ویژگی‌ها روی کارت آگهی‌ها نمایش داده شوند:
+                    </p>
+                    <div className="grid gap-3 sm:grid-cols-2 lg:grid-cols-4">
+                      {DISPLAY_FEATURE_LABELS.map(({ key, label }) => (
+                        <label
+                          key={key}
+                          className="flex cursor-pointer items-center justify-between gap-2 rounded-lg border border-border/60 bg-card/60 px-3 py-2 text-xs"
+                        >
+                          <span>{label}</span>
+                          <Switch
+                            checked={cardDisplay[key]}
+                            onCheckedChange={() => toggleDisplayFeature(key)}
+                          />
+                        </label>
+                      ))}
+                    </div>
+                  </div>
+                )}
               </CardContent>
             </Card>
 
@@ -335,7 +448,14 @@ export function App() {
             ) : (
               <div className="grid gap-4 sm:grid-cols-2 lg:grid-cols-3">
                 {filteredDeals.map((deal) => (
-                  <DealCard key={deal.token} deal={deal} />
+                  <DealCard
+                    key={deal.token}
+                    deal={deal}
+                    display={cardDisplay}
+                    viewed={Boolean(viewedTokens[deal.token])}
+                    onMarkViewed={markViewed}
+                    onToggleViewed={toggleViewed}
+                  />
                 ))}
               </div>
             )}

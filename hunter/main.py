@@ -180,6 +180,35 @@ def run_hunt(dry_run: bool = False) -> None:
                     print(f"[warn] ad_details failed for {token}: {exc}")
 
             final_eval = score_ad(ad, median_toman, details)
+
+            raw_images: list[str] = []
+            for src in (details, ad):
+                if not src:
+                    continue
+                imgs = src.get("images")
+                if isinstance(imgs, list):
+                    for img in imgs:
+                        if isinstance(img, str) and img and img not in raw_images:
+                            raw_images.append(img)
+                thumb = src.get("thumbnail")
+                if isinstance(thumb, str) and thumb and thumb not in raw_images:
+                    raw_images.append(thumb)
+
+            specs_map: dict[str, str] = {}
+            if details and isinstance(details.get("specs"), list):
+                for sp in details["specs"]:
+                    if isinstance(sp, dict) and sp.get("title") and sp.get("value"):
+                        specs_map[str(sp["title"])] = str(sp["value"])
+
+            desc_text = ""
+            if details and details.get("description"):
+                desc_text = str(details["description"]).strip()
+                if len(desc_text) > 320:
+                    desc_text = desc_text[:317] + "…"
+
+            seller_raw = (details or {}).get("seller_type") or ad.get("seller_type")
+            seller_label = "شخصی" if seller_raw == "personal" else "نمایشگاه" if seller_raw == "shop" else None
+
             deal_record = {
                 "token": token,
                 "watch_id": watch_id,
@@ -197,7 +226,12 @@ def run_hunt(dry_run: bool = False) -> None:
                 "flags": final_eval["flags"],
                 "price_dropped": price_dropped,
                 "url": ad.get("url"),
-                "thumbnail": (ad.get("images") or [None])[0] if isinstance(ad.get("images"), list) else ad.get("thumbnail"),
+                "thumbnail": raw_images[0] if raw_images else None,
+                "images": raw_images[:10],
+                "description": desc_text or None,
+                "specs": specs_map,
+                "seller_label": seller_label,
+                "has_chat": bool((details or ad).get("has_chat")),
                 "found_at": now_iso,
             }
 
