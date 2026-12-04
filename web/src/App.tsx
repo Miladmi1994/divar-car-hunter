@@ -555,7 +555,6 @@ export function App() {
                     onMarkViewed={markViewed}
                     onToggleViewed={toggleViewed}
                     onToggleStar={toggleStar}
-                    onRequestOutcome={setOutcomeTargetDeal}
                     onClearOutcome={clearOutcome}
                   />
                 ))}
@@ -636,7 +635,7 @@ export function App() {
                       onMarkViewed={markViewed}
                       onToggleViewed={toggleViewed}
                       onToggleStar={toggleStar}
-                      onRequestOutcome={setOutcomeTargetDeal}
+                      onRequestOutcome={crmFilter === "starred" ? setOutcomeTargetDeal : undefined}
                       onClearOutcome={clearOutcome}
                     />
                   ))}

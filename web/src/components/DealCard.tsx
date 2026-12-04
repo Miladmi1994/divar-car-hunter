@@ -280,14 +280,16 @@ export function DealCard({
             >
               <Star className={`size-3.5 ${starred ? "fill-current" : ""}`} />
             </button>
-            <button
-              type="button"
-              onClick={() => onRequestOutcome?.(deal)}
-              title="ثبت نتیجه تماس / رد کردن آگهی"
-              className="inline-flex size-8 items-center justify-center rounded-lg border border-border bg-secondary/50 text-muted-foreground transition hover:border-destructive/40 hover:text-destructive"
-            >
-              <Trash2 className="size-3.5" />
-            </button>
+            {onRequestOutcome && (
+              <button
+                type="button"
+                onClick={() => onRequestOutcome(deal)}
+                title="ثبت نتیجه تماس / حذف از لیست"
+                className="inline-flex size-8 items-center justify-center rounded-lg border border-border bg-secondary/50 text-muted-foreground transition hover:border-destructive/40 hover:text-destructive"
+              >
+                <Trash2 className="size-3.5" />
+              </button>
+            )}
             <button
               type="button"
               onClick={() => onToggleViewed?.(deal.token)}
