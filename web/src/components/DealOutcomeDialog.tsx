@@ -111,7 +111,7 @@ export function DealOutcomeDialog({
             }}
             className="h-9 text-xs"
           />
-          <div className="flex flex-wrap items-center justify-between gap-2">
+          <div className="flex flex-wrap items-center justify-end gap-2">
             {customReason.trim() ? (
               <Button
                 type="button"
@@ -120,22 +120,21 @@ export function DealOutcomeDialog({
                 className="gap-1.5 text-xs"
               >
                 <Trash2 className="size-3.5" />
-                ثبت دلیل و حذف
+                ثبت
               </Button>
             ) : (
-              <span />
-            )}
-
-            {isStarred && onJustUnstar && (
-              <Button
-                type="button"
-                variant="ghost"
-                size="sm"
-                onClick={onJustUnstar}
-                className="text-xs text-muted-foreground"
-              >
-                فقط برداشتن ستاره
-              </Button>
+              isStarred &&
+              onJustUnstar && (
+                <Button
+                  type="button"
+                  variant="outline"
+                  size="sm"
+                  onClick={onJustUnstar}
+                  className="text-xs"
+                >
+                  ثبت
+                </Button>
+              )
             )}
           </div>
         </div>
