@@ -272,7 +272,7 @@ export function DealCard({
             date={deal.found_at}
             className="truncate text-[11px] whitespace-nowrap text-muted-foreground"
           />
-          <div className="flex shrink-0 items-center gap-1">
+          <div className="flex shrink-0 items-center gap-2">
             {onToggleStar && (
               <button
                 type="button"

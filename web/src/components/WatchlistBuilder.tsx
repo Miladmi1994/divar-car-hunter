@@ -104,18 +104,18 @@ export function WatchlistBuilder({ initialData }: WatchlistBuilderProps) {
 
   const handleAdd = (e: React.FormEvent) => {
     e.preventDefault();
-    if (!query.trim()) return;
     const selectedCities = cities.length > 0 ? cities : ["تهران"];
     const id = `watch-${Date.now().toString(36)}`;
     const cityLabel = selectedCities.map((c) => CITY_LABELS[c] ?? c).join("، ");
+    const cleanQuery = query.trim();
     const nextItem: WatchItem = {
       id,
-      name: name.trim() || `${query.trim()} (${cityLabel})`,
+      name: name.trim() || `${cleanQuery || "همه خودروها"} (${cityLabel})`,
       enabled: true,
       ...(selectedCities.length === 1
         ? { city: selectedCities[0] }
         : { city: selectedCities[0], cities: selectedCities }),
-      query: query.trim(),
+      ...(cleanQuery ? { query: cleanQuery } : {}),
       min_price_toman: Number(minPriceMillion || 0) * 1_000_000 || undefined,
       max_price_toman: Number(maxPriceMillion || 0) * 1_000_000 || undefined,
       max_mileage_km: Number(maxMileage || 0) || undefined,
@@ -199,10 +199,9 @@ export function WatchlistBuilder({ initialData }: WatchlistBuilderProps) {
                 />
               </div>
               <div className="space-y-1.5">
-                <label className="text-xs font-medium text-foreground">عبارت جست‌وجو در دیوار *</label>
+                <label className="text-xs font-medium text-foreground">عبارت جست‌وجو در دیوار (اختیاری)</label>
                 <Input
-                  required
-                  placeholder="مثلاً: پژو 207"
+                  placeholder="خالی = همه خودروهای مطابق فیلتر"
                   value={query}
                   onChange={(e) => setQuery(e.target.value)}
                 />
@@ -347,7 +346,7 @@ export function WatchlistBuilder({ initialData }: WatchlistBuilderProps) {
                     )}
                   </div>
                   <p className="truncate text-xs text-muted-foreground">
-                    جست‌وجو: {w.query}
+                    جست‌وجو: {w.query || "همه خودروها"}
                     {w.max_price_toman ? ` · سقف ${faNumber(Math.round(w.max_price_toman / 1e6))} میلیون` : ""}
                     {w.max_mileage_km ? ` · تا ${faNumber(w.max_mileage_km)} km` : ""}
                   </p>

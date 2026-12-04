@@ -89,7 +89,7 @@ export interface WatchItem {
   enabled: boolean;
   city?: string;
   cities?: string[];
-  query: string;
+  query?: string;
   min_price_toman?: number;
   max_price_toman?: number;
   max_mileage_km?: number;

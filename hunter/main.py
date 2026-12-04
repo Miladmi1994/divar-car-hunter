@@ -64,6 +64,15 @@ def _build_search_args(watch: dict[str, Any]) -> dict[str, Any]:
 
 
 def _fetch_market_snapshot(client: DivarMCPClient, watch: dict[str, Any]) -> dict[str, Any]:
+    if not watch.get("brand_model") and not watch.get("query"):
+        return {
+            "median_toman": None,
+            "p25_toman": None,
+            "p75_toman": None,
+            "min_toman": None,
+            "max_toman": None,
+            "sample_size": 0,
+        }
     args: dict[str, Any] = {
         "category": "light",
         "city": watch.get("city", "tehran"),
