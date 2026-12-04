@@ -336,7 +336,7 @@ export function App() {
   return (
     <div className="min-h-screen overflow-x-hidden bg-background text-foreground">
       <header className="sticky top-0 z-20 border-b border-border/80 bg-background/85 backdrop-blur-md">
-        <div className="mx-auto flex max-w-6xl items-center justify-between gap-3 px-4 py-3">
+        <div className="mx-auto flex max-w-7xl items-center justify-between gap-3 px-4 py-3">
           <div className="flex min-w-0 items-center gap-3">
             <div className="flex size-10 shrink-0 items-center justify-center rounded-xl border border-brand/30 bg-brand/15 text-brand shadow-sm sm:size-11">
               <Car className="size-5 sm:size-6" strokeWidth={1.75} />
@@ -369,7 +369,7 @@ export function App() {
         </div>
       </header>
 
-      <main className="mx-auto max-w-6xl space-y-5 px-3 py-4 sm:px-4 sm:py-6">
+      <main className="mx-auto max-w-7xl space-y-5 px-3 py-4 sm:px-4 sm:py-6">
         <section className="grid grid-cols-2 gap-2.5 sm:gap-3 lg:grid-cols-4">
           <Stat label="آگهی‌های شکارشده" value={faNumber(totalDeals)} unit="مورد" />
           <Stat label="بررسی در آخرین اسکن" value={faNumber(totalScanned)} unit="آگهی" />
@@ -383,8 +383,8 @@ export function App() {
         </section>
 
         <Tabs defaultValue="deals" className="space-y-4">
-          <div className="overflow-x-auto pb-1">
-            <TabsList aria-label="بخش‌های داشبورد" className="w-max min-w-full sm:w-auto">
+          <div className="flex overflow-x-auto pb-1">
+            <TabsList aria-label="بخش‌های داشبورد" className="inline-flex w-auto shrink-0">
               <TabsTrigger value="deals" className="gap-1.5 whitespace-nowrap">
                 <Car className="size-4 shrink-0" />
                 شکارهای برتر ({faNumber(filteredDeals.length)})
@@ -411,35 +411,43 @@ export function App() {
           <TabsContent value="deals" className="space-y-4">
             <Card className="relative z-30 overflow-visible border-border/80 bg-card/70">
               <CardContent className="space-y-4 overflow-visible pt-5">
-                <div className="grid gap-3 sm:grid-cols-2 lg:grid-cols-6">
-                  <div className="lg:col-span-2">
+                <div className="grid grid-cols-1 gap-3 md:grid-cols-12">
+                  <div className="md:col-span-4">
                     <SearchInput
                       value={search}
                       onChange={setSearch}
                       placeholder="جست‌وجو در عنوان، محله یا توضیحات…"
                     />
                   </div>
-                  <CityPicker
-                    value={selectedCity}
-                    onChange={setSelectedCity}
-                    includeAll
-                    placeholder="همه شهرها"
-                  />
-                  <Select
-                    options={watchOptions}
-                    value={selectedWatch}
-                    onChange={(e) => setSelectedWatch(e.target.value)}
-                  />
-                  <Select
-                    options={PRICE_RANGE_OPTIONS}
-                    value={priceRange}
-                    onChange={(e) => setPriceRange(e.target.value)}
-                  />
-                  <Select
-                    options={SORT_OPTIONS}
-                    value={sortBy}
-                    onChange={(e) => setSortBy(e.target.value)}
-                  />
+                  <div className="md:col-span-2">
+                    <CityPicker
+                      value={selectedCity}
+                      onChange={setSelectedCity}
+                      includeAll
+                      placeholder="همه شهرها"
+                    />
+                  </div>
+                  <div className="md:col-span-2">
+                    <Select
+                      options={watchOptions}
+                      value={selectedWatch}
+                      onChange={(e) => setSelectedWatch(e.target.value)}
+                    />
+                  </div>
+                  <div className="md:col-span-2">
+                    <Select
+                      options={PRICE_RANGE_OPTIONS}
+                      value={priceRange}
+                      onChange={(e) => setPriceRange(e.target.value)}
+                    />
+                  </div>
+                  <div className="md:col-span-2">
+                    <Select
+                      options={SORT_OPTIONS}
+                      value={sortBy}
+                      onChange={(e) => setSortBy(e.target.value)}
+                    />
+                  </div>
                 </div>
 
                 <div className="flex flex-wrap items-center justify-between gap-4 border-t border-border/60 pt-3">

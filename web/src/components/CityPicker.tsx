@@ -1,5 +1,6 @@
 import { useEffect, useMemo, useRef, useState } from "react";
 import { Check, ChevronDown, MapPin, Search, X } from "lucide-react";
+import { PROVINCES } from "@/lib/iran-divisions";
 import { cn } from "@/lib/utils";
 
 interface CityPickerProps {
@@ -9,7 +10,23 @@ interface CityPickerProps {
   placeholder?: string;
 }
 
-const MAJOR_CITIES = [
+type CityEntry = { city: string; province: string };
+
+const ALL_CITY_ENTRIES: CityEntry[] = (() => {
+  const seen = new Set<string>();
+  const list: CityEntry[] = [];
+  for (const p of PROVINCES) {
+    for (const c of p.cities) {
+      if (!seen.has(c)) {
+        seen.add(c);
+        list.push({ city: c, province: p.name });
+      }
+    }
+  }
+  return list;
+})();
+
+const POPULAR_CITIES = [
   "تهران",
   "کرج",
   "مشهد",
@@ -22,18 +39,6 @@ const MAJOR_CITIES = [
   "ساری",
   "کرمان",
   "یزد",
-  "ارومیه",
-  "قزوین",
-  "زنجان",
-  "همدان",
-  "بندرعباس",
-  "اردبیل",
-  "کرمانشاه",
-  "گرگان",
-  "سمنان",
-  "سنندج",
-  "خرم‌آباد",
-  "اراک",
 ];
 
 function foldFa(s: string) {
@@ -50,7 +55,7 @@ export function CityPicker({
   value,
   onChange,
   includeAll = false,
-  placeholder = "انتخاب شهر…",
+  placeholder = "انتخاب شهر یا شهرستان…",
 }: CityPickerProps) {
   const [open, setOpen] = useState(false);
   const [query, setQuery] = useState("");
@@ -76,10 +81,22 @@ export function CityPicker({
   }, [open]);
 
   const options = useMemo(() => {
-    const base = includeAll ? ["همه شهرها", ...MAJOR_CITIES] : MAJOR_CITIES;
     const q = foldFa(query);
-    if (!q) return base;
-    return base.filter((c) => foldFa(c).includes(q));
+    if (!q) {
+      const popularEntries = POPULAR_CITIES.map(
+        (c) => ALL_CITY_ENTRIES.find((e) => e.city === c) ?? { city: c, province: "" },
+      );
+      return includeAll
+        ? [{ city: "همه شهرها", province: "کل کشور" }, ...popularEntries]
+        : popularEntries;
+    }
+    const matches = ALL_CITY_ENTRIES.filter(
+      (e) => foldFa(e.city).includes(q) || foldFa(e.province).includes(q),
+    ).slice(0, 60);
+    if (includeAll && foldFa("همه شهرها").includes(q)) {
+      return [{ city: "همه شهرها", province: "کل کشور" }, ...matches];
+    }
+    return matches;
   }, [includeAll, query]);
 
   return (
@@ -102,7 +119,7 @@ export function CityPicker({
       </button>
 
       {open && (
-        <div className="absolute start-0 top-full z-50 mt-1.5 w-full min-w-[220px] overflow-hidden rounded-xl border border-border bg-popover p-2 text-popover-foreground shadow-2xl">
+        <div className="absolute start-0 top-full z-50 mt-1.5 w-full min-w-[250px] overflow-hidden rounded-xl border border-border bg-popover p-2 text-popover-foreground shadow-2xl">
           <div className="relative mb-2">
             <Search className="pointer-events-none absolute start-2.5 top-1/2 size-3.5 -translate-y-1/2 text-muted-foreground" />
             <input
@@ -110,7 +127,7 @@ export function CityPicker({
               type="text"
               value={query}
               onChange={(e) => setQuery(e.target.value)}
-              placeholder="جست‌وجوی شهر…"
+              placeholder="نام شهر یا شهرستان را بنویسید…"
               className="h-9 w-full rounded-lg border border-input bg-background/70 ps-8 pe-7 text-xs text-foreground placeholder:text-muted-foreground focus:outline-none focus:ring-1 focus:ring-ring"
             />
             {query && (
@@ -124,27 +141,32 @@ export function CityPicker({
             )}
           </div>
 
-          <div className="max-h-56 overflow-y-auto space-y-0.5">
+          <div className="max-h-60 overflow-y-auto space-y-0.5">
             {options.length === 0 ? (
-              <p className="py-4 text-center text-xs text-muted-foreground">شهری پیدا نشد</p>
+              <p className="py-4 text-center text-xs text-muted-foreground">شهر یا شهرستانی پیدا نشد</p>
             ) : (
-              options.map((city) => {
-                const selected = city === value;
+              options.map((item) => {
+                const selected = item.city === value;
                 return (
                   <button
-                    key={city}
+                    key={`${item.province}-${item.city}`}
                     type="button"
                     onClick={() => {
-                      onChange(city);
+                      onChange(item.city);
                       setOpen(false);
                     }}
                     className={cn(
-                      "flex w-full items-center justify-between rounded-lg px-2.5 py-2 text-start text-xs whitespace-nowrap transition-colors",
+                      "flex w-full items-center justify-between gap-2 rounded-lg px-2.5 py-2 text-start text-xs whitespace-nowrap transition-colors",
                       selected ? "bg-primary/15 font-semibold text-foreground" : "hover:bg-accent text-foreground/90",
                     )}
                   >
-                    <span>{city}</span>
-                    {selected && <Check className="size-3.5 text-brand" />}
+                    <span className="flex items-center gap-1.5 truncate">
+                      <span>{item.city}</span>
+                      {item.province && (
+                        <span className="text-[10px] text-muted-foreground">({item.province})</span>
+                      )}
+                    </span>
+                    {selected && <Check className="size-3.5 shrink-0 text-brand" />}
                   </button>
                 );
               })
