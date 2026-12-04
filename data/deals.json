@@ -1,5 +1,5 @@
 {
-  "last_scan_at": "2026-12-04T19:14:05.295084+00:00",
+  "last_scan_at": "2026-12-04T19:36:40.490099+00:00",
   "stats": {
     "total_scanned_last_run": 40,
     "total_deals": 28,
@@ -11,9 +11,9 @@
       "watch_name": "پژو ۲۰۶ تیپ ۵ / تیپ ۲ سالم",
       "city": "tehran",
       "median_toman": 1600000000,
-      "p25_toman": 1310000000,
-      "p75_toman": 1905000000,
-      "min_toman": 810000000,
+      "p25_toman": 1250000000,
+      "p75_toman": 1925000000,
+      "min_toman": 680000000,
       "max_toman": 17450000000,
       "sample_size": 47
     },
@@ -21,9 +21,9 @@
       "watch_id": "dena-plus-tehran",
       "watch_name": "دنا پلاس کم‌کارکرد",
       "city": "tehran",
-      "median_toman": 3300000000,
+      "median_toman": 3400000000,
       "p25_toman": 2960000000,
-      "p75_toman": 4050000000,
+      "p75_toman": 3990000000,
       "min_toman": 2330000000,
       "max_toman": 4700000000,
       "sample_size": 45
