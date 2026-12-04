@@ -1,0 +1,68 @@
+export interface Deal {
+  token: string;
+  watch_id: string;
+  watch_name: string;
+  title: string;
+  city: string;
+  district?: string | null;
+  price_toman: number | null;
+  price_is_placeholder?: boolean;
+  market_median_toman: number | null;
+  discount_pct: number | null;
+  price_label: string;
+  score: number;
+  mileage_km: number | null;
+  flags: string[];
+  price_dropped?: boolean;
+  url: string;
+  thumbnail?: string | null;
+  found_at: string;
+}
+
+export interface MarketSnapshot {
+  watch_id: string;
+  watch_name: string;
+  city: string;
+  median_toman: number | null;
+  p25_toman: number | null;
+  p75_toman: number | null;
+  min_toman: number | null;
+  max_toman: number | null;
+  sample_size: number;
+}
+
+export interface DealsPayload {
+  last_scan_at: string | null;
+  stats: {
+    total_scanned_last_run?: number;
+    total_deals?: number;
+    avg_discount_pct?: number;
+  };
+  market_snapshots: MarketSnapshot[];
+  deals: Deal[];
+}
+
+export interface WatchItem {
+  id: string;
+  name: string;
+  enabled: boolean;
+  city: string;
+  query: string;
+  min_price_toman?: number;
+  max_price_toman?: number;
+  max_mileage_km?: number;
+  seller_type?: "personal" | "shop";
+  installment?: boolean;
+  only_photo?: boolean;
+  pages?: number;
+}
+
+export interface WatchlistPayload {
+  settings: {
+    min_deal_score: number;
+    max_details_per_run: number;
+    max_deals_stored: number;
+    notify_only_priced: boolean;
+  };
+  watches: WatchItem[];
+}

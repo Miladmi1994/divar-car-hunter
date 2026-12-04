@@ -1,0 +1,9 @@
+# Python
+__pycache__/
+*.pyc
+.env
+
+# Node / Vite
+web/node_modules/
+web/dist/
+.DS_Store

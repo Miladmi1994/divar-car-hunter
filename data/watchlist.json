@@ -1,0 +1,38 @@
+{
+  "settings": {
+    "min_deal_score": 55,
+    "max_details_per_run": 6,
+    "max_deals_stored": 100,
+    "notify_only_priced": true
+  },
+  "watches": [
+    {
+      "id": "peugeot-206-tehran",
+      "name": "پژو ۲۰۶ تیپ ۵ / تیپ ۲ سالم",
+      "enabled": true,
+      "city": "tehran",
+      "query": "پژو 206",
+      "min_price_toman": 600000000,
+      "max_price_toman": 1600000000,
+      "max_mileage_km": 150000,
+      "seller_type": "personal",
+      "installment": false,
+      "only_photo": true,
+      "pages": 2
+    },
+    {
+      "id": "dena-plus-tehran",
+      "name": "دنا پلاس کم‌کارکرد",
+      "enabled": true,
+      "city": "tehran",
+      "query": "دنا پلاس",
+      "min_price_toman": 2000000000,
+      "max_price_toman": 3600000000,
+      "max_mileage_km": 100000,
+      "seller_type": "personal",
+      "installment": false,
+      "only_photo": true,
+      "pages": 2
+    }
+  ]
+}
