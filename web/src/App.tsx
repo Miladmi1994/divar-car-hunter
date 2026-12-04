@@ -394,30 +394,28 @@ export function App() {
         </section>
 
         <Tabs defaultValue="deals" className="space-y-4">
-          <div className="flex overflow-x-auto pb-1">
-            <TabsList aria-label="بخش‌های داشبورد" className="inline-flex w-auto shrink-0">
-              <TabsTrigger value="deals" className="gap-1.5 whitespace-nowrap">
-                <Car className="size-4 shrink-0" />
-                شکارهای برتر ({faNumber(filteredDeals.length)})
-              </TabsTrigger>
-              <TabsTrigger value="crm" className="gap-1.5 whitespace-nowrap">
-                <Star className="size-4 shrink-0 text-brand" />
-                لیست تماس ({faNumber(starredDeals.length)})
-              </TabsTrigger>
-              <TabsTrigger value="market" className="gap-1.5 whitespace-nowrap">
-                <BarChart3 className="size-4 shrink-0" />
-                تحلیل بازار
-              </TabsTrigger>
-              <TabsTrigger value="watchlist" className="gap-1.5 whitespace-nowrap">
-                <Filter className="size-4 shrink-0" />
-                تنظیمات فیلتر
-              </TabsTrigger>
-              <TabsTrigger value="telegram" className="gap-1.5 whitespace-nowrap">
-                <Send className="size-4 shrink-0" />
-                تنظیمات تلگرام
-              </TabsTrigger>
-            </TabsList>
-          </div>
+          <TabsList aria-label="بخش‌های داشبورد" className="inline-flex h-auto max-w-full flex-wrap gap-1">
+            <TabsTrigger value="deals" className="gap-1.5 px-2.5 py-1.5 text-xs whitespace-nowrap sm:px-3 sm:text-sm">
+              <Car className="size-3.5 shrink-0 sm:size-4" />
+              شکارهای برتر ({faNumber(filteredDeals.length)})
+            </TabsTrigger>
+            <TabsTrigger value="crm" className="gap-1.5 px-2.5 py-1.5 text-xs whitespace-nowrap sm:px-3 sm:text-sm">
+              <Star className="size-3.5 shrink-0 text-brand sm:size-4" />
+              لیست تماس ({faNumber(starredDeals.length)})
+            </TabsTrigger>
+            <TabsTrigger value="market" className="gap-1.5 px-2.5 py-1.5 text-xs whitespace-nowrap sm:px-3 sm:text-sm">
+              <BarChart3 className="size-3.5 shrink-0 sm:size-4" />
+              تحلیل بازار
+            </TabsTrigger>
+            <TabsTrigger value="watchlist" className="gap-1.5 px-2.5 py-1.5 text-xs whitespace-nowrap sm:px-3 sm:text-sm">
+              <Filter className="size-3.5 shrink-0 sm:size-4" />
+              تنظیمات فیلتر
+            </TabsTrigger>
+            <TabsTrigger value="telegram" className="gap-1.5 px-2.5 py-1.5 text-xs whitespace-nowrap sm:px-3 sm:text-sm">
+              <Send className="size-3.5 shrink-0 sm:size-4" />
+              تلگرام
+            </TabsTrigger>
+          </TabsList>
 
           <TabsContent value="deals" className="space-y-4">
             <Card className="relative z-30 overflow-visible border-border/80 bg-card/70">
