@@ -1,5 +1,5 @@
-import { useState } from "react";
-import { Download, Plus, Sparkles, Trash2 } from "lucide-react";
+import { useEffect, useRef, useState } from "react";
+import { Download, ExternalLink, Info, Plus, Sparkles, Trash2 } from "lucide-react";
 import { Badge } from "@/components/ui/badge";
 import { Button } from "@/components/ui/button";
 import { Card, CardContent, CardDescription, CardHeader, CardTitle } from "@/components/ui/card";
@@ -13,6 +13,7 @@ import { CityPicker } from "./CityPicker";
 
 interface WatchlistBuilderProps {
   initialData: WatchlistPayload;
+  onChange?: (next: WatchlistPayload) => void;
 }
 
 const CITY_LABELS: Record<string, string> = {
@@ -77,8 +78,29 @@ function formatMillionFa(mStr: string): string {
   return `${faNumber(m)} میلیون تومان`;
 }
 
-export function WatchlistBuilder({ initialData }: WatchlistBuilderProps) {
+export function WatchlistBuilder({ initialData, onChange }: WatchlistBuilderProps) {
   const [watchlist, setWatchlist] = useState<WatchlistPayload>(initialData);
+  const [hasUnsavedChanges, setHasUnsavedChanges] = useState(false);
+  const skipNextSyncRef = useRef(false);
+
+  useEffect(() => {
+    if (skipNextSyncRef.current) {
+      skipNextSyncRef.current = false;
+      return;
+    }
+    setWatchlist(initialData);
+    setHasUnsavedChanges(false);
+  }, [initialData]);
+
+  const updateWatchlist = (updater: (prev: WatchlistPayload) => WatchlistPayload) => {
+    const next = updater(watchlist);
+    setWatchlist(next);
+    setHasUnsavedChanges(true);
+    if (onChange) {
+      skipNextSyncRef.current = true;
+      onChange(next);
+    }
+  };
   const [name, setName] = useState("");
   const [query, setQuery] = useState("");
   const [cities, setCities] = useState<string[]>(["تهران"]);
@@ -128,20 +150,20 @@ export function WatchlistBuilder({ initialData }: WatchlistBuilderProps) {
       only_photo: onlyPhoto,
       pages: 2,
     };
-    setWatchlist((prev) => ({ ...prev, watches: [...prev.watches, nextItem] }));
+    updateWatchlist((prev) => ({ ...prev, watches: [...prev.watches, nextItem] }));
     setName("");
     setQuery("");
   };
 
   const toggleWatch = (id: string) => {
-    setWatchlist((prev) => ({
+    updateWatchlist((prev) => ({
       ...prev,
       watches: prev.watches.map((w) => (w.id === id ? { ...w, enabled: !w.enabled } : w)),
     }));
   };
 
   const removeWatch = (id: string) => {
-    setWatchlist((prev) => ({
+    updateWatchlist((prev) => ({
       ...prev,
       watches: prev.watches.filter((w) => w.id !== id),
     }));
@@ -375,15 +397,33 @@ export function WatchlistBuilder({ initialData }: WatchlistBuilderProps) {
             <CardTitle>خروجی <code dir="ltr">watchlist.json</code></CardTitle>
             <CardDescription>کپی یا دانلود کنید و در گیت‌هاب جایگزین کنید</CardDescription>
           </div>
-          <div className="flex items-center gap-2">
+          <div className="flex flex-wrap items-center gap-2">
             <Button type="button" variant="outline" size="sm" onClick={handleDownloadJson} className="gap-1.5 whitespace-nowrap">
               <Download className="size-3.5" />
               دانلود فایل
             </Button>
             <CopyButton value={jsonOutput} label="کپی JSON" />
+            <a
+              href="https://github.com/Miladmi1994/divar-car-hunter/edit/main/data/watchlist.json"
+              target="_blank"
+              rel="noopener noreferrer"
+              className="inline-flex h-8 items-center gap-1.5 rounded-md border border-brand/40 bg-brand/10 px-3 text-xs font-medium whitespace-nowrap text-brand transition hover:bg-brand/20"
+            >
+              <ExternalLink className="size-3.5" />
+              ویرایش در گیت‌هاب
+            </a>
           </div>
         </CardHeader>
-        <CardContent className="flex-1">
+        <CardContent className="flex-1 space-y-3">
+          {hasUnsavedChanges && (
+            <div className="flex items-start gap-2 rounded-lg border border-brand/40 bg-brand/10 p-3 text-xs leading-relaxed text-foreground">
+              <Info className="mt-0.5 size-4 shrink-0 text-brand" />
+              <span>
+                تغییرات شما فقط پیش‌نمایش است. برای اینکه اسکن دیوار با فیلترهای جدید اجرا شود، JSON زیر را کپی کرده و در فایل{" "}
+                <code dir="ltr" className="font-semibold">data/watchlist.json</code> در گیت‌هاب جایگزین و کامیت کنید؛ بلافاصله بعد از کامیت، اسکن خودکار اجرا می‌شود.
+              </span>
+            </div>
+          )}
           <pre
             dir="ltr"
             className="max-h-[600px] overflow-auto rounded-lg border border-border bg-muted/50 p-4 text-xs leading-relaxed text-foreground"

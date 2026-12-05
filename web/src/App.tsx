@@ -208,16 +208,36 @@ export function App() {
     });
   };
 
+  const fetchJsonWithFallback = async <T,>(path: string): Promise<T | null> => {
+    const base = import.meta.env.BASE_URL || "/";
+    const cacheBust = `t=${Date.now()}`;
+    const candidates = import.meta.env.PROD
+      ? [
+          `https://raw.githubusercontent.com/Miladmi1994/divar-car-hunter/main/${path}?${cacheBust}`,
+          `${base}${path}?${cacheBust}`,
+        ]
+      : [`${base}${path}?${cacheBust}`];
+
+    for (const url of candidates) {
+      try {
+        const res = await fetch(url, { cache: "no-store" });
+        if (res.ok) return (await res.json()) as T;
+      } catch {
+        // try next source
+      }
+    }
+    return null;
+  };
+
   const loadData = async () => {
     setLoading(true);
     try {
-      const base = import.meta.env.BASE_URL || "/";
-      const [dealsRes, watchRes] = await Promise.all([
-        fetch(`${base}data/deals.json?t=${Date.now()}`),
-        fetch(`${base}data/watchlist.json?t=${Date.now()}`),
+      const [deals, watch] = await Promise.all([
+        fetchJsonWithFallback<DealsPayload>("data/deals.json"),
+        fetchJsonWithFallback<WatchlistPayload>("data/watchlist.json"),
       ]);
-      if (dealsRes.ok) setDealsData(await dealsRes.json());
-      if (watchRes.ok) setWatchlistData(await watchRes.json());
+      if (deals) setDealsData(deals);
+      if (watch) setWatchlistData(watch);
     } finally {
       setLoading(false);
     }
@@ -373,9 +393,15 @@ export function App() {
             </div>
           </div>
 
-          <Button variant="outline" size="sm" onClick={() => void loadData()} className="shrink-0 gap-1.5 whitespace-nowrap">
-            <RefreshCw className="size-3.5" />
-            <span className="hidden sm:inline">بروزرسانی</span>
+          <Button
+            variant="outline"
+            size="sm"
+            disabled={loading}
+            onClick={() => void loadData()}
+            className="shrink-0 gap-1.5 whitespace-nowrap"
+          >
+            <RefreshCw className={`size-3.5 ${loading ? "animate-spin" : ""}`} />
+            <span className="hidden sm:inline">{loading ? "در حال بروزرسانی..." : "بروزرسانی"}</span>
           </Button>
         </div>
       </header>
@@ -784,7 +810,7 @@ export function App() {
 
           <TabsContent value="watchlist">
             {watchlistData ? (
-              <WatchlistBuilder initialData={watchlistData} />
+              <WatchlistBuilder initialData={watchlistData} onChange={setWatchlistData} />
             ) : (
               <Skeleton className="h-96 w-full rounded-xl" />
             )}

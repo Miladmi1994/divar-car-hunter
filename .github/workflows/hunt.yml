@@ -3,6 +3,10 @@ name: Hunt Divar Cars
 on:
   schedule:
     - cron: "*/15 * * * *"
+  push:
+    branches: ["main"]
+    paths:
+      - "data/watchlist.json"
   workflow_dispatch:
 
 permissions:
