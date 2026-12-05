@@ -1,46 +1,271 @@
 {
-  "last_scan_at": "2026-12-05T10:21:24.545651+00:00",
+  "last_scan_at": "2026-12-05T10:41:25.889371+00:00",
   "stats": {
     "total_scanned_last_run": 60,
-    "total_deals": 62,
-    "avg_discount_pct": 13.8
+    "total_deals": 67,
+    "avg_discount_pct": 13.0
   },
   "market_snapshots": [
     {
       "watch_id": "peugeot-206-tehran",
       "watch_name": "پژو ۲۰۶ تیپ ۵ / تیپ ۲ سالم",
       "city": "tehran",
-      "median_toman": 1665000000,
-      "p25_toman": 1277500000,
-      "p75_toman": 1875000000,
-      "min_toman": 698000000,
-      "max_toman": 2500000000,
+      "median_toman": 1620000000,
+      "p25_toman": 1305000000,
+      "p75_toman": 1895000000,
+      "min_toman": 400000000,
+      "max_toman": 1100000000000,
       "sample_size": 47
     },
     {
       "watch_id": "dena-plus-tehran",
       "watch_name": "دنا پلاس کم‌کارکرد",
       "city": "tehran",
-      "median_toman": 3290000000,
-      "p25_toman": 2950000000,
-      "p75_toman": 3560000000,
-      "min_toman": 1559000000,
-      "max_toman": 4650000000,
-      "sample_size": 47
+      "median_toman": 3167500000,
+      "p25_toman": 2825000000,
+      "p75_toman": 3755000000,
+      "min_toman": 1700000000,
+      "max_toman": 4830000000,
+      "sample_size": 48
     },
     {
       "watch_id": "watch-mxa67f30",
       "watch_name": "کوئیک کم‌کارکرد",
       "city": "تهران",
-      "median_toman": 1795000000,
-      "p25_toman": 1460000000,
+      "median_toman": 1700000000,
+      "p25_toman": 1450000000,
       "p75_toman": 2050000000,
       "min_toman": 700000000,
       "max_toman": 2200000000,
-      "sample_size": 46
+      "sample_size": 45
     }
   ],
   "deals": [
+    {
+      "token": "waTUeWnT",
+      "watch_id": "peugeot-206-tehran",
+      "watch_name": "پژو ۲۰۶ تیپ ۵ / تیپ ۲ سالم",
+      "title": "پژو ۲۰۶ تیپ۲ مدل ۹۵",
+      "city": "tehran",
+      "district": "امامت",
+      "price_toman": 1480000000,
+      "price_is_placeholder": false,
+      "market_median_toman": 1620000000,
+      "discount_pct": 8.6,
+      "price_label": "خوش‌قیمت",
+      "score": 88,
+      "mileage_km": 141000,
+      "flags": [
+        "فروشنده شخصی",
+        "دارای کارشناسی",
+        "فابریک"
+      ],
+      "price_dropped": false,
+      "url": "https://divar.ir/v/waTUeWnT",
+      "thumbnail": "https://s100.divarcdn.com/static/photo/neda/webp_post/KbHfkRsT8uUAA1opOTs2uw/fcaa0e5c-e968-4c9f-ae3d-af6f166aea0b.webp",
+      "images": [
+        "https://s100.divarcdn.com/static/photo/neda/webp_post/KbHfkRsT8uUAA1opOTs2uw/fcaa0e5c-e968-4c9f-ae3d-af6f166aea0b.webp",
+        "https://s100.divarcdn.com/static/photo/neda/webp_post/a87RUyPZfn-NZ_-1QHpmGw/045fe29b-c139-4f08-b3ba-c0180358620c.webp",
+        "https://s100.divarcdn.com/static/photo/neda/webp_post/RXCd42eQLgjek0hwHF4N3Q/8ff7b5a6-3356-4a65-b164-fe3d3cd2da32.webp",
+        "https://s100.divarcdn.com/static/photo/neda/webp_post/HD4MBTx3_-c0BN7M-b5CsQ/9c875b8c-c541-49ff-98ae-dfc6d63cc811.webp",
+        "https://s100.divarcdn.com/static/photo/neda/webp_thumbnail/UzGXH9ZFBGI1c3ez3_NiZw/fcaa0e5c-e968-4c9f-ae3d-af6f166aea0b.webp"
+      ],
+      "description": "۲۰۶ تیپ ۲ مدل ۹۵ برگه کارشناسی موجوده روکش و تودوزی و ست ۱۲ تیکه پیانویی ظبط و باند فابریک کم کارکرد فنی سالم بدون خرج به شرط ماشین تصادف از جلو داشته به سینی و شاسی فشار اومده اما ضربه نخورده و فقط صاف شده شاسی سالمه",
+      "specs": {
+        "کارکرد": "۱۴۱,۰۰۰",
+        "مدل (سال تولید)": "۱۳۹۵ - ۲۰۱۶",
+        "رنگ": "سفید",
+        "برند و مدل": "پژو 206 تیپ ۲",
+        "مهلت بیمهٔ شخص ثالث": "۳ ماه",
+        "گیربکس": "دنده‌ای",
+        "نوع سوخت": "بنزین",
+        "قیمت پایه": "‏۱,۴۸۰,۰۰۰,۰۰۰ تومان"
+      },
+      "seller_label": "شخصی",
+      "has_chat": true,
+      "found_at": "2026-12-05T10:41:25.889371+00:00"
+    },
+    {
+      "token": "waTcukBt",
+      "watch_id": "dena-plus-tehran",
+      "watch_name": "دنا پلاس کم‌کارکرد",
+      "title": "دنا پلاس توربو اتوماتیک آبشنال  مدل ۱۴۰۰",
+      "city": "tehran",
+      "district": "سازمان برنامه شمالی",
+      "price_toman": 2850000000,
+      "price_is_placeholder": false,
+      "market_median_toman": 3167500000,
+      "discount_pct": 10.0,
+      "price_label": "خوش‌قیمت",
+      "score": 84,
+      "mileage_km": 89000,
+      "flags": [
+        "فروشنده شخصی"
+      ],
+      "price_dropped": false,
+      "url": "https://divar.ir/v/waTcukBt",
+      "thumbnail": "https://s100.divarcdn.com/static/photo/neda/webp_post/PGmlUGskgUyLUcRX_5weIg/5a4debf6-ae36-4385-9826-baca5d25db99.webp",
+      "images": [
+        "https://s100.divarcdn.com/static/photo/neda/webp_post/PGmlUGskgUyLUcRX_5weIg/5a4debf6-ae36-4385-9826-baca5d25db99.webp",
+        "https://s100.divarcdn.com/static/photo/neda/webp_post/ucOURWzNK53QQfHcQEsgow/39b378ef-d5b8-400e-a391-a7752c8344ae.webp",
+        "https://s100.divarcdn.com/static/photo/neda/webp_post/jXIpwp4ztGTXnSRdC2bDwg/aa1d622c-734c-4546-b1e3-ce1b6832e096.webp",
+        "https://s100.divarcdn.com/static/photo/neda/webp_post/TmFVlKqFkTSx6k7-XBCPVw/7020c7a2-b1f2-418a-bf76-93e9e700e181.webp",
+        "https://s100.divarcdn.com/static/photo/neda/webp_post/ceDDo868zQj58YUT2d2bOw/1b4e5746-39dc-4442-b6df-021d55aeb6f1.webp",
+        "https://s100.divarcdn.com/static/photo/neda/webp_post/zVsuBGy9nJ_wlf5bvYxRvw/7362bc1c-e6f3-4cc6-9b02-c123e3e7fb42.webp",
+        "https://s100.divarcdn.com/static/photo/neda/webp_post/2KSNGIxZ5O2ilGXZnnYD1Q/70c9442a-1bea-4fed-92c6-31ffe6a9d4f4.webp",
+        "https://s100.divarcdn.com/static/photo/neda/webp_post/-Iv0zWLDayRb4hpL5tgidg/1583b676-bc9c-40b1-bc72-411d0c313b59.webp",
+        "https://s100.divarcdn.com/static/photo/neda/webp_post/dzPIIu0lFzi-L4YgYhNEXQ/50cde6bc-d9b8-4fea-9906-9df1c4cd33d3.webp",
+        "https://s100.divarcdn.com/static/photo/neda/webp_post/ads0iHOo6idHtgkHE6ykcQ/c89d9d14-93a3-484c-84a9-d6112f5bc903.webp"
+      ],
+      "description": "فنی درجه۱ لاستیک ۴ حلقه نو دولکه درب رنگ که مالیدگی بوده رخ در حد ۱۴۰۵ هم افت قیمت کرده هم قیمتش مناسبه قیمت مقطوع",
+      "specs": {
+        "کارکرد": "۸۹,۰۰۰",
+        "مدل (سال تولید)": "۱۴۰۰ - ۲۰۲۱",
+        "رنگ": "مشکی",
+        "برند و مدل": "دنا پلاس اتوماتیک",
+        "مهلت بیمهٔ شخص ثالث": "۶ ماه",
+        "گیربکس": "اتوماتیک",
+        "نوع سوخت": "بنزین",
+        "قیمت پایه": "‏۲,۸۵۰,۰۰۰,۰۰۰ تومان"
+      },
+      "seller_label": "شخصی",
+      "has_chat": false,
+      "found_at": "2026-12-05T10:41:25.889371+00:00"
+    },
+    {
+      "token": "waJMemUK",
+      "watch_id": "dena-plus-tehran",
+      "watch_name": "دنا پلاس کم‌کارکرد",
+      "title": "دنا پلاس مدل 1403 قابل معاوضه",
+      "city": "tehran",
+      "district": "گلستان (شهرک راه آهن)",
+      "price_toman": 3150000000,
+      "price_is_placeholder": false,
+      "market_median_toman": 3167500000,
+      "discount_pct": 0.6,
+      "price_label": "منصفانه",
+      "score": 76,
+      "mileage_km": 38000,
+      "flags": [
+        "فروشنده شخصی",
+        "کم‌کارکرد"
+      ],
+      "price_dropped": false,
+      "url": "https://divar.ir/v/waJMemUK",
+      "thumbnail": "https://s100.divarcdn.com/static/photo/neda/webp_post/IbrflAGWqYUDcxYcJ_3VjQ/89f384c4-fc36-45cf-823d-64db3628d9a1.webp",
+      "images": [
+        "https://s100.divarcdn.com/static/photo/neda/webp_post/IbrflAGWqYUDcxYcJ_3VjQ/89f384c4-fc36-45cf-823d-64db3628d9a1.webp",
+        "https://s100.divarcdn.com/static/photo/neda/webp_post/md3NLwBwdPfosyS9YWG5UQ/dbbdc7ca-58cf-44e3-9f7f-d0fe36361fb7.webp",
+        "https://s100.divarcdn.com/static/photo/neda/webp_post/FNWRZ1_VFB4BlfG84G0l0Q/bbcc6eba-32fc-4308-b73b-42ded28a92e8.webp",
+        "https://s100.divarcdn.com/static/photo/neda/webp_post/Um40Uy0RBioXCeP5olwLWg/0ee85f54-f546-4912-bd3e-02ae798c449a.webp",
+        "https://s100.divarcdn.com/static/photo/neda/webp_post/ns7_mn3aDxxEkmBZFi1MLg/83ed9f9c-b192-4497-9d91-3f5f60fc4fac.webp",
+        "https://s100.divarcdn.com/static/photo/neda/webp_thumbnail/h7-zQbvZjKGh9xfrqWjuJw/89f384c4-fc36-45cf-823d-64db3628d9a1.webp"
+      ],
+      "description": "ماشین بدون توضیح می‌باشد همچی سالم بدون خطوخش نقطه ام نداره ماشین کنترل پایداری سنسور باد لاستیک صندلی برقی ۸ حالته ۲۰ ملیون بالابر کاپوت دادم انداختم روش رینگو لاستیک خارجی زاپاس تا حالا استفاده نشده ماشین آماده سواری مناسب خانواده لطفا دلال تماس نگیره معاوضه ام دارم قیمت مقطوع مقطوع لطفا تخفیف نخوایید",
+      "specs": {
+        "کارکرد": "۳۸,۰۰۰",
+        "مدل (سال تولید)": "۱۴۰۳ - ۲۰۲۴",
+        "رنگ": "سفید",
+        "برند و مدل": "دنا پلاس 5 دنده ساده EF7",
+        "گیربکس": "دنده‌ای",
+        "نوع سوخت": "بنزین",
+        "قیمت پایه": "‏۳,۱۵۰,۰۰۰,۰۰۰ تومان",
+        "مایل به معاوضه": "هستم"
+      },
+      "seller_label": "شخصی",
+      "has_chat": true,
+      "found_at": "2026-12-05T10:41:25.889371+00:00"
+    },
+    {
+      "token": "waTguCIT",
+      "watch_id": "dena-plus-tehran",
+      "watch_name": "دنا پلاس کم‌کارکرد",
+      "title": "دنا پلاس اتومات مدل۱۴۰۱سفید بی رنگ",
+      "city": "tehran",
+      "district": "شهرک ابوذر",
+      "price_toman": 3200000000,
+      "price_is_placeholder": false,
+      "market_median_toman": 3167500000,
+      "discount_pct": -1.0,
+      "price_label": "کمی بالاتر از بازار",
+      "score": 72,
+      "mileage_km": 60000,
+      "flags": [
+        "فروشنده شخصی",
+        "بی‌رنگ",
+        "شاسی پلمب",
+        "دارای کارشناسی"
+      ],
+      "price_dropped": false,
+      "url": "https://divar.ir/v/waTguCIT",
+      "thumbnail": "https://s100.divarcdn.com/static/photo/neda/webp_post/BZH3bGTqt55VNgYEgiNLFA/cc2b092a-a86f-4d10-9c01-2d80678d101f.webp",
+      "images": [
+        "https://s100.divarcdn.com/static/photo/neda/webp_post/BZH3bGTqt55VNgYEgiNLFA/cc2b092a-a86f-4d10-9c01-2d80678d101f.webp",
+        "https://s100.divarcdn.com/static/photo/neda/webp_post/3a1etBBUzKyDMie0WdVLzg/bd450b24-0c9c-4656-854e-2edf79dea20f.webp",
+        "https://s100.divarcdn.com/static/photo/neda/webp_post/HWCEKdieEeOdnY5qxCpqLQ/98241778-31b3-4a86-8a69-c9756ccaf16c.webp",
+        "https://s100.divarcdn.com/static/photo/neda/webp_post/7B6REKkcy63316iR9Iyk8A/c68efce9-1c7a-426b-9b0a-9eb483f6985a.webp",
+        "https://s100.divarcdn.com/static/photo/neda/webp_thumbnail/7iPi-wlk0o2WnQD6LAmFFg/cc2b092a-a86f-4d10-9c01-2d80678d101f.webp"
+      ],
+      "description": "اتومبیل فوق بی رنگ شاسی ها پلمب از لحاظ فنی و موتوری کاملا سالم بشرط کارشناسی لاستیک ها ۷۰درصد",
+      "specs": {
+        "کارکرد": "۶۰,۰۰۰",
+        "مدل (سال تولید)": "۱۴۰۱ - ۲۰۲۲",
+        "رنگ": "سفید",
+        "برند و مدل": "دنا پلاس اتوماتیک",
+        "مهلت بیمهٔ شخص ثالث": "۷ ماه",
+        "گیربکس": "اتوماتیک",
+        "نوع سوخت": "بنزین",
+        "قیمت پایه": "‏۳,۲۰۰,۰۰۰,۰۰۰ تومان"
+      },
+      "seller_label": "شخصی",
+      "has_chat": true,
+      "found_at": "2026-12-05T10:41:25.889371+00:00"
+    },
+    {
+      "token": "gamTOO7E",
+      "watch_id": "dena-plus-tehran",
+      "watch_name": "دنا پلاس کم‌کارکرد",
+      "title": "دنا اتومات بیرنگ ۱۴۰۱",
+      "city": "tehran",
+      "district": "اباذر",
+      "price_toman": 3290000000,
+      "price_is_placeholder": false,
+      "market_median_toman": 3167500000,
+      "discount_pct": -3.9,
+      "price_label": "کمی بالاتر از بازار",
+      "score": 70,
+      "mileage_km": 86000,
+      "flags": [
+        "فروشنده شخصی",
+        "بدون رنگ",
+        "بی‌رنگ"
+      ],
+      "price_dropped": false,
+      "url": "https://divar.ir/v/gamTOO7E",
+      "thumbnail": "https://s100.divarcdn.com/static/photo/neda/webp_post/aF6GyWowHR7ncDS3fvBANQ/65c052cc-1253-42e5-9461-8eefb29472ef.webp",
+      "images": [
+        "https://s100.divarcdn.com/static/photo/neda/webp_post/aF6GyWowHR7ncDS3fvBANQ/65c052cc-1253-42e5-9461-8eefb29472ef.webp",
+        "https://s100.divarcdn.com/static/photo/neda/webp_post/kozB4Jw_Lwc0tQsrfD_1kw/f0d35fda-c254-4b6d-b3f3-da526547ad2d.webp",
+        "https://s100.divarcdn.com/static/photo/neda/webp_post/_RoevFg2YBUwzkuhmw4W_A/4897f545-344e-4715-881d-9548eb94aa16.webp",
+        "https://s100.divarcdn.com/static/photo/neda/webp_post/5W3Jr_qQMOxcU-b5n3VDEA/db337925-e5dd-409c-8e55-dbc7ff11c59e.webp",
+        "https://s100.divarcdn.com/static/photo/neda/webp_post/0pxWevRQitLjkHTiH_SYPw/6fb536d4-d630-4a57-bc61-929e059200e7.webp",
+        "https://s100.divarcdn.com/static/photo/neda/webp_thumbnail/iENyUPSd8wW2_5WigzqZ9A/65c052cc-1253-42e5-9461-8eefb29472ef.webp"
+      ],
+      "description": "خودرو بدون رنگ و لیسه میباشد بدون خط و خش فنی سواری درجه یک چراغ ها هد لایت شیشه ها دودی",
+      "specs": {
+        "کارکرد": "۸۶,۰۰۰",
+        "مدل (سال تولید)": "۱۴۰۱ - ۲۰۲۲",
+        "رنگ": "سفید",
+        "برند و مدل": "دنا پلاس اتوماتیک",
+        "مهلت بیمهٔ شخص ثالث": "۳ ماه",
+        "گیربکس": "اتوماتیک",
+        "نوع سوخت": "بنزین",
+        "قیمت پایه": "‏۳,۲۹۰,۰۰۰,۰۰۰ تومان"
+      },
+      "seller_label": "شخصی",
+      "has_chat": false,
+      "found_at": "2026-12-05T10:41:25.889371+00:00"
+    },
     {
       "token": "waT8Mwqm",
       "watch_id": "peugeot-206-tehran",
