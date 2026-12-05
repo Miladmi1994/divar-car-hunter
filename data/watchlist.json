@@ -33,6 +33,21 @@
       "installment": false,
       "only_photo": true,
       "pages": 2
+    },
+    {
+      "id": "watch-mxa67f30",
+      "name": "کوئیک کم‌کارکرد",
+      "enabled": true,
+      "city": "تهران",
+      "query": "کوئیک",
+      "min_price_toman": 600000000,
+      "max_price_toman": 1300000000,
+      "max_mileage_km": 100000,
+      "gearbox": "دنده‌ای",
+      "seller_type": "shop",
+      "installment": false,
+      "only_photo": true,
+      "pages": 2
     }
   ]
 }
